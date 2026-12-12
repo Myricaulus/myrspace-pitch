@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
 <title>MyrSpace</title>
 <!-- Stand der Seite: vor jedem Hochladen auf den aktuellen Zeitpunkt setzen (README, „Pitch-Seite auf Netlify“) -->
-<meta name="myr-stand" content="2026-11-21T01:30">
+<meta name="myr-stand" content="2026-12-12T13:58">
 <meta name="description" content="Dein eigener Raum für Geräte, Apps und KI: Die KI darf helfen, wo immer sie läuft. Besiegeln tust du, mit dem Finger, und dein Space bleibt bei dir.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MyrSpace">
@@ -61,6 +61,8 @@
   --knopf: #2f2552; --knopf-tx: #f5f3ee;
   --gut: #2f6236; --mark: #2f6236; --mark-glut: none;
   --kz: #2850c8; --cp: #c4164f; --cp-glut: transparent;
+  /* AGAP: je Schritt eine Farbe (Anschauen, Genehmigen = Finger, Ausführen = root, Protokollieren) */
+  --agap-a: #2a66c9; --agap-g: #2f7f3c; --agap-x: #a85f08; --agap-p: #9a3f92; --agap-tx: #fff;
 }
 /* ── Farben: Nacht im Hain (dunkel) ────────────────────────────── */
 @media (prefers-color-scheme: dark) {
@@ -84,6 +86,7 @@
     --knopf: #b8a8ee; --knopf-tx: #17122a;
     --gut: #7fbf7c; --mark: #86f08a; --mark-glut: 0 0 14px rgba(120, 255, 130, .55);
   --kz: #8fb0ff; --cp: #ff5c8a; --cp-glut: rgba(255, 70, 120, .6);
+  --agap-a: #7fb0ff; --agap-g: #86f08a; --agap-x: #ffc867; --agap-p: #ec9be4; --agap-tx: #17122a;
   }
 }
 :root[data-theme="dark"] {
@@ -106,6 +109,7 @@
   --knopf: #b8a8ee; --knopf-tx: #17122a;
   --gut: #7fbf7c; --mark: #86f08a; --mark-glut: 0 0 14px rgba(120, 255, 130, .55);
   --kz: #8fb0ff; --cp: #ff5c8a; --cp-glut: rgba(255, 70, 120, .6);
+  --agap-a: #7fb0ff; --agap-g: #86f08a; --agap-x: #ffc867; --agap-p: #ec9be4; --agap-tx: #17122a;
 }
 
 /* ── Grundgerüst ───────────────────────────────────────────────── */
@@ -485,6 +489,16 @@ body[data-wer="cyberpunk"] .ik-kz { opacity: 0; }
 .fuss { margin: 40px auto 0; text-align: center; font-size: 13px; color: var(--tx2); max-width: 30em; }
 .fuss span { padding: 4px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--panel-rand); }
 
+/* ── Einstieg: zwei Wege, gleich unter „Was zuletzt neu ist“ ───────── */
+.einstieg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 46em; margin: 6px auto 4px; padding: 0 16px; }
+@media (max-width: 620px) { .einstieg { grid-template-columns: 1fr; } }
+.einstieg-weg { display: block; padding: 10px 14px; border-radius: 14px; text-decoration: none; font-size: 13px; line-height: 1.35; text-align: left; }
+.einstieg-weg b { display: block; font-size: 15px; margin-bottom: 2px; }
+.einstieg-weg.einfach { background: var(--knopf); color: var(--knopf-tx); border: 1px solid var(--knopf); }
+.einstieg-weg.tief { background: var(--panel); color: var(--tx); border: 1px solid var(--panel-rand); }
+.einstieg-weg.tief span { color: var(--tx2); font-weight: 700; }
+.einstieg-weg:hover { border-color: var(--neon); }
+.einstieg-weg:focus-visible { outline: 3px solid var(--neon); outline-offset: 3px; }
 /* ── Abschnitte, die sich der Sicht anpassen (Platzhalter) ────── */
 .abschnitt { position: relative; max-width: 40em; margin: 56px auto 0; padding: 22px 20px 20px; border-radius: 22px;
   background: var(--panel); border: 1px solid var(--panel-rand); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
@@ -617,6 +631,27 @@ svg.netz .wb-netz { stroke: var(--schild, #6f9bff); opacity: .3; }
 .geraet.aus .licht { opacity: 0; } .geraet.aus .power { opacity: 1; } .geraet.aus text { opacity: .5; }
 .geraete-text { margin: 10px auto 0; text-align: center; font-size: 16px; font-weight: 700; min-height: 3em; max-width: 30em; transition: color .3s; }
 .geraete-text.gut { color: var(--gut); }
+
+/* Lauf? → AGAP: vier Schritte und das Bild „Ein Lauf per Handy“ */
+.agap { margin: 34px auto 0; max-width: 62em; }
+.agap h3 { margin: 0 0 6px; }
+.agap-schritte { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (max-width: 560px) { .agap-schritte { grid-template-columns: 1fr; } }
+.agap-schritte li { background: var(--panel); border: 1px solid var(--panel-rand); border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 1.45; }
+.agap-schritte b { display: block; font-size: 17px; }
+.agap-schritte b i { font-style: normal; display: inline-block; min-width: 1.5em; text-align: center; margin-right: 6px; border-radius: 50%; background: var(--agap); color: var(--agap-tx); }
+/* Jeder Schritt hat seine Farbe, auch im Bild „Ein Lauf per Handy“ und auf der Funktionsweise */
+.agap-schritte li, .agap-wort .agap-1 { --agap: var(--agap-a); }
+.agap-schritte li:nth-child(2), .agap-wort .agap-2 { --agap: var(--agap-g); }
+.agap-schritte li:nth-child(3), .agap-wort .agap-3 { --agap: var(--agap-x); }
+.agap-schritte li:nth-child(4), .agap-wort .agap-4 { --agap: var(--agap-p); }
+.agap-schritte li { border-left: 5px solid var(--agap); }
+.agap-wort span { color: var(--agap); }
+.agap-schritte small { display: block; margin-top: 6px; color: var(--tx3); font-weight: 700; font-size: 13px; }
+.lauf-bild { margin: 22px 0 0; }
+.lauf-bild svg { display: block; width: 100%; height: auto; overflow: visible; }
+.lauf-bild figcaption { margin-top: 8px; text-align: center; font-size: 15px; color: var(--tx2); }
+.agap-schluss { margin-top: 14px; font-size: 17px; text-align: center; }
 
 /* Alles unter einer Haube */
 html:not(.js) .haube-bild { display: none; }
@@ -1224,17 +1259,25 @@ html[data-ruhig="an"] .handy { transform: rotate(-3deg); }
 
 <main>
   <!-- Stand und letzter Besuch; ohne JS nur der Stand -->
-  <p class="besuch"><span class="besuch-stand">Stand 21.11.2026, 01:30</span></p>
-  <!-- Was zuletzt neu ist: immer da, auch ohne JS. Was seit dem letzten Besuch dazukam, markiert das Skript.
+  <p class="besuch"><span class="besuch-stand">Stand 12.12.2026, 13:58</span></p>
+  <!-- Was zuletzt neu ist: immer da, auch ohne JS, aber zugeklappt. Wer schon einmal da war und Neues verpasst hat,
+       bekommt die Liste offen, das Neue markiert (js/besuch.js). Neue Besucher sehen nur die eine Zeile.
        Neue Einträge oben anfügen, mit data-wann auf „neu“; ./update_netlify setzt beim Hochladen die Zeit. -->
-  <details class="neu-box" open>
+  <details class="neu-box">
     <summary class="besuch-neu"><i aria-hidden="true"></i><span class="neu-titel">Was zuletzt neu ist</span></summary>
     <ol class="neuigkeiten">
+    <li data-wann="2026-12-12T13:58">Für alle, denen MCP, UTCP, TPM und sudo ein Begriff sind: Gleich am Anfang führt ein zweiter Weg <a href="funktionsweise.html">direkt in die Materie</a>, zu einer eigenen Seite, wie ein Lauf per Handy technisch abläuft, mit Ablaufdiagramm, Grundsätzen und einem Vergleich mit MCP und UTCP.</li>
+    <li data-wann="2026-12-11T14:00">Unter <a href="#agap">„Alles unter einer Haube“</a> steht jetzt <b>Lauf? → AGAP</b>: Anschauen, Genehmigen, Ausführen, Protokollieren, dazu ein Bild, wie eine Änderung der KI über dein Handy und deinen Finger auf ein Gerät kommt.</li>
+    <li data-wann="2026-12-09T20:00">Wurzel-Tresor: Die Wurzel des Space lässt sich wegsperren und wieder aufschließen, mit dem Handy und dem Finger oder mit sechs Wörtern. Der Teil in der App ist noch im Bau.</li>
+    <li data-wann="2026-12-09T12:00">MyrMePls: Ein Gerät gibt seinen Myrling an ein neues weiter. Am neuen Gerät genügen zwei Befehle, am Handy ein Knopf und der Vergleich von 16 Prüfzeichen.</li>
+    <li data-wann="2026-12-08T12:00">Geräte lassen sich in den Space aufnehmen, jedes mit seinem eigenen Schutz. Für den Notfall gibt es einen Notzugang am Gerät selbst.</li>
+    <li data-wann="2026-12-06T12:00">Der Lauf per Handy ist echt abgenommen: Die KI legt eine Änderung vor, das Handy zeigt Skript, Anlass und wer fragt, und der Finger macht daraus einen Auftrag. Das Gerät führt genau das aus und vermerkt es in seiner Akte.</li>
+    <li data-wann="2026-12-05T12:00">sudo per Finger: ein Befehl als root, der Agent fragt, das Handy zeigt, der Finger gibt frei. Echt erprobt am eigenen Rechner.</li>
     <li data-wann="2026-11-21T01:30">Auf der <a href="#bautafel">Bautafel</a> haben die neun Use Cases, die schon ausgearbeitet sind, ein gestreiftes Kästchen.</li>
     <li data-wann="2026-11-21T01:30">Im Waggon (Sicht Anwender) legt der Agent jetzt einen eigenen Kreis für die Großeltern an, statt die Urlaubsfotos an die ganze Familie zu schicken.</li>
-    <li data-wann="2026-11-21T01:06">Auf der <a href="#bautafel">Bautafel</a> stehen statt der Punkte zu dieser Seite jetzt die 15 Use Cases der ersten Fassung, jeder mit einem Zettel.</li>
+    <li data-wann="2026-11-21T01:06">Auf der <a href="#bautafel">Bautafel</a> stehen statt der Punkte zu dieser Seite jetzt die 15 Use Cases von Ausbau 1, jeder mit einem Zettel.</li>
     <li data-wann="2026-11-21T01:06">Die Seite ist keine Baustelle mehr: Das Absperrband ist weg, „Bewegung aus“ sitzt jetzt oben neben Nacht und Morgen. Gebaut wird weiter an MyrSpace selbst, das zeigt die <a href="#bautafel">Bautafel</a>.</li>
-    <li data-wann="2026-11-21T00:55">Am Ende steht jetzt der <a href="#schluss">Schluss</a>: Fragen und Kommentare gern auf GitHub, bis die erste Fassung erscheint.</li>
+    <li data-wann="2026-11-21T00:55">Am Ende steht jetzt der <a href="#schluss">Schluss</a>: Fragen und Kommentare gern auf GitHub, bis Ausbau 1 fertig ist.</li>
     <li data-wann="2026-11-21T00:55">Wo <span class="beide">Konzerner und Cyberpunk</span> beide gemeint sind, verläuft die Schrift von Blau nach Rot.</li>
     <li data-wann="2026-11-21T00:55">Der merge-train fährt ein: Hinter gepunkteten Wörtern wie „kontrollieren“ unter dem Myrling, „nachlesen“ oder „schaust du durch“ klappt oben ein Bahnhof herunter. Wer keins angetippt hat, bekommt den Zug einmal von selbst, sobald er die Bautafel hinunterliest. Oben im Bahnhof steht auf einer Anzeigetafel, was merge-train kann. Im Waggon steckt ein Diff, je nach Sicht eine Konfiguration, Python oder TPM2 in C. An einer Zeile steht eine Frage an den Agenten, abschicken musst du sie selbst. Drehst du den Revolver, während der Bahnhof offen ist, wird der Waggon neu beladen.</li>
     <li data-wann="2026-11-21T00:55">Im äußersten Ring, Sicht <span class="beide">Konzerner/Cyberpunk</span>: Empfehlungen zeigen, wem man vielleicht trauen kann, mehr nicht. Kontrollieren und mit dem Finger hereinlassen musst du selbst.</li>
@@ -1250,8 +1293,15 @@ html[data-ruhig="an"] .handy { transform: rotate(-3deg); }
     <a class="neu-bau" href="#bautafel">Was noch kommt, steht auf der Bautafel →</a>
   </details>
 
+  <!-- ═════ Einstieg: zwei Wege ═════ -->
+  <!-- Der normale Weg ist die Seite selbst; wer die Fachwörter kennt, springt gleich in die Funktionsweise
+       (quelle/beilagen/funktionsweise.html, von bau/seite.py als web/funktionsweise.html mitgeliefert). -->
+  <nav class="einstieg" aria-label="Wie willst du einsteigen?">
+    <a class="einstieg-weg einfach" href="#zeig"><b>Zeig mir einfach, was es kann</b><span>Ohne Fachwörter, mit dem Finger zum Ausprobieren. ↓</span></a>
+    <a class="einstieg-weg tief" href="funktionsweise.html"><b>MCP, UTCP, TPM, Zertifikate, sudo sind dir ein Begriff?</b><span>Du möchtest direkt in die Materie einsteigen? Hier lang →</span></a>
+  </nav>
   <!-- ═════ 1 · Die Handy-Demo ═════ -->
-  <section class="buehne" aria-label="Kennst du das?">
+  <section class="buehne" id="zeig" aria-label="Kennst du das?">
     <p class="anreisser">Kennst du das? <span>Ein Finger löst es.</span></p>
 
     <div class="handy-platz">
@@ -1440,6 +1490,163 @@ html[data-ruhig="an"] .handy { transform: rotate(-3deg); }
       </div>
       <figcaption class="haube-text">Unter der Haube: Wurzel, Ausweise, Schlüssel im Chip, Myrlinge, Umwege, Schilde …</figcaption>
     </figure>
+    <div class="agap anker" id="agap">
+      <h3>Lauf? → <span class="agap-wort"><span class="agap-1">A</span><span class="agap-2">G</span><span class="agap-3">A</span><span class="agap-4">P</span></span></h3>
+      <p>Will die KI auf einem Gerät etwas ändern, geht das immer in vier Schritten. Die ersten beiden sind deine, die letzten beiden macht das Gerät.</p>
+      <ol class="agap-schritte">
+        <li><b><i>A</i>Anschauen</b>Du siehst den Antrag: Skript, Anlass, wer fragt und was sich seit dem letzten Mal geändert hat.<small>machst du</small></li>
+        <li class="agap-finger"><b><i>G</i>Genehmigen</b>Dein Finger macht daraus einen Auftrag, und zwar für genau diese Fassung. Ändert sich ein Zeichen, gilt die Freigabe nicht mehr.<small>machst du</small></li>
+        <li><b><i>A</i>Ausführen</b>Das Gerät führt nur diesen Auftrag aus, genau einmal.<small>macht das Gerät</small></li>
+        <li><b><i>P</i>Protokollieren</b>Der Lauf kommt in die Akte des Geräts, zum Nachlesen.<small>macht das Gerät</small></li>
+      </ol>
+      <figure class="lauf-bild">
+<svg xmlns="http://www.w3.org/2000/svg" class="lpb" viewBox="0 0 1060 550" role="img" aria-label="Ein Lauf per Handy in drei Spalten: Dein Rechner, dein Handy, das Gerät. Die KI auf deinem Rechner legt eine Änderung nur vor und verbindet sich nie selbst mit dem Gerät. A wie Anschauen: Der Myrling deines Rechners reicht den Antrag an dein Handy. Es zeigt Skript, Anlass und wer fragt. G wie Genehmigen: Dein Finger gibt genau diese Fassung frei und macht daraus einen Auftrag. A wie Ausführen: Der Auftrag geht unterhalb des Handys zum Myrling des Geräts, der ihn prüft und genau einmal ausführt, als root. P wie Protokollieren: Er vermerkt den Lauf in der Akte des Geräts.">
+  <style>
+    /* Eigenständig: hell und dunkel über prefers-color-scheme, Farben wie die Pitch-Seite.
+       In der Pitch-Seite gelten stattdessen deren Variablen (var(--tx, …) usw.), auch beim Umschalten von Hand. */
+    svg.lpb { --lp-tx: var(--tx, #2f2552); --lp-tx2: var(--tx2, #5b4d8f); --lp-tx3: var(--tx3, #3f7a4a);
+      --lp-haus: var(--haus, #6a5a9c); --lp-fenster: var(--fenster, #ffcf73); --lp-neon: var(--neon, #3f9a4a);
+      --lp-grund: var(--grund, #f7f4ee); --lp-rand: var(--panel-rand, rgba(106, 90, 156, .28));
+      --lp-linie: var(--tx, #2f2552); --lp-zone: rgba(106, 90, 156, .08);
+      --lp-knopf: var(--knopf, #2f2552); --lp-knopf-tx: var(--knopf-tx, #f5f3ee);
+      --lp-a: var(--agap-a, #2a66c9); --lp-g: var(--agap-g, #2f7f3c); --lp-x: var(--agap-x, #a85f08);
+      --lp-p: var(--agap-p, #9a3f92); --lp-agap-tx: var(--agap-tx, #fff); }
+    @media (prefers-color-scheme: dark) {
+      svg.lpb { --lp-tx: var(--tx, #f5f3ee); --lp-tx2: var(--tx2, #b8a8ee); --lp-tx3: var(--tx3, #7fbf7c);
+        --lp-haus: var(--haus, #b8a8ee); --lp-fenster: var(--fenster, #ffc867); --lp-neon: var(--neon, #86f08a);
+        --lp-grund: var(--grund, #17122a); --lp-rand: var(--panel-rand, rgba(184, 168, 238, .26));
+        --lp-linie: var(--tx, #f5f3ee); --lp-zone: rgba(184, 168, 238, .07);
+        --lp-knopf: var(--knopf, #b8a8ee); --lp-knopf-tx: var(--knopf-tx, #17122a);
+        --lp-a: var(--agap-a, #7fb0ff); --lp-g: var(--agap-g, #86f08a); --lp-x: var(--agap-x, #ffc867);
+        --lp-p: var(--agap-p, #ec9be4); --lp-agap-tx: var(--agap-tx, #17122a); }
+    }
+    svg.lpb:root { background: var(--lp-grund); } /* nur, wenn die Datei allein steht */
+    svg.lpb { color: var(--lp-tx); font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .lpb .lp-zone { fill: var(--lp-zone); stroke: var(--lp-rand); stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .lpb .lp-kopf { font-size: 21px; font-weight: 700; fill: var(--lp-tx); text-anchor: middle; }
+    .lpb .lp-box { fill: var(--lp-grund); stroke: var(--lp-haus); stroke-width: 1.8; }
+    .lpb .lp-box.lp-akte { stroke-dasharray: none; }
+    .lpb .lp-name { font-size: 20px; font-weight: 700; fill: var(--lp-tx); text-anchor: middle; }
+    .lpb .lp-was { font-size: 16px; fill: var(--lp-tx2); text-anchor: middle; }
+    .lpb .lp-root { fill: var(--lp-fenster); }
+    .lpb .lp-roottx { font-size: 14px; font-weight: 700; fill: #2f2552; text-anchor: middle; }
+    .lpb .lp-weg { fill: none; stroke: var(--lp-linie); stroke-width: 2; opacity: .75; }
+    .lpb .lp-weg.lp-finger { stroke: var(--lp-neon); stroke-width: 2.8; opacity: 1; }
+    .lpb .lp-spitze { fill: var(--lp-linie); opacity: .75; }
+    .lpb .lp-spitze.lp-finger { fill: var(--lp-neon); opacity: 1; }
+    /* AGAP: je Schritt eine Farbe wie auf der Pitch-Seite (A anschauen, G genehmigen, X = A ausführen, P protokollieren) */
+    .lpb .lp-plakette.lp-a { fill: var(--lp-a); }
+    .lpb .lp-plakette.lp-g { fill: var(--lp-g); }
+    .lpb .lp-plakette.lp-x { fill: var(--lp-x); }
+    .lpb .lp-plakette.lp-p { fill: var(--lp-p); }
+    .lpb .lp-buchstabe { font-size: 17px; font-weight: 700; fill: var(--lp-agap-tx); text-anchor: middle; }
+    .lpb .lp-tat { font-size: 17px; font-weight: 700; fill: var(--lp-tx); }
+    .lpb .lp-tat.lp-m { text-anchor: middle; }
+    .lpb .lp-wer { font-size: 15px; fill: var(--lp-tx2); }
+    .lpb .lp-wer.lp-m { text-anchor: middle; }
+    .lpb .lp-handy { fill: var(--lp-grund); stroke: var(--lp-haus); stroke-width: 3; }
+    .lpb .lp-schirm { fill: none; stroke: var(--lp-rand); stroke-width: 1.5; }
+    .lpb .lp-h1 { font-size: 17px; font-weight: 700; fill: var(--lp-tx); }
+    .lpb .lp-h2 { font-size: 15px; fill: var(--lp-tx); }
+    .lpb .lp-h3 { font-size: 14px; fill: var(--lp-tx2); }
+    .lpb .lp-ok { font-size: 15px; font-weight: 700; fill: var(--lp-tx3); }
+    .lpb .lp-trenn { stroke: var(--lp-rand); stroke-width: 1.2; }
+    .lpb .lp-ring { fill: none; stroke: var(--lp-neon); stroke-width: 2.6; opacity: .55; }
+    .lpb .lp-fp { fill: none; stroke: var(--lp-neon); stroke-width: 2.2; stroke-linecap: round; }
+    .lpb .lp-fingertx { font-size: 16px; font-weight: 700; fill: var(--lp-tx3); text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="lp-pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="lp-spitze"/></marker>
+    <marker id="lp-pfg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="lp-spitze lp-finger"/></marker>
+  </defs>
+
+  <!-- Spaltenköpfe und Zonen -->
+  <text class="lp-kopf" x="155" y="28">Dein Rechner</text>
+  <text class="lp-kopf" x="525" y="28">Dein Handy</text>
+  <text class="lp-kopf" x="900" y="28">Das Gerät</text>
+  <rect class="lp-zone" x="10" y="42" width="282" height="458" rx="16"/>
+  <rect class="lp-zone" x="750" y="42" width="300" height="458" rx="16"/>
+
+  <!-- Rechner: KI und Myrling -->
+  <rect class="lp-box" x="30" y="70" width="250" height="68" rx="12"/>
+  <text class="lp-name" x="155" y="102">KI / Agent</text>
+  <text class="lp-was" x="155" y="124">hat eine Änderung vor</text>
+  <path class="lp-weg" d="M155 138 V208" marker-end="url(#lp-pf)"/>
+  <text class="lp-wer" x="167" y="180">legt nur vor</text>
+  <rect class="lp-box" x="30" y="212" width="250" height="88" rx="12"/>
+  <text class="lp-name" x="155" y="250">Myrling</text>
+  <text class="lp-was" x="155" y="274">deines Rechners</text>
+
+  <!-- Handy -->
+  <rect class="lp-handy" x="400" y="48" width="250" height="392" rx="28"/>
+  <rect class="lp-schirm" x="413" y="68" width="224" height="352" rx="14"/>
+  <text class="lp-h1" x="425" y="97">Lauf auf dem NAS</text>
+  <text class="lp-h3" x="425" y="117">von deinem Rechner</text>
+  <text class="lp-h2" x="425" y="147" font-weight="700" style="font-size:14px">07-ausgabestelle.idem.sh</text>
+  <text class="lp-ok" x="425" y="172">✓ am Rechner gesehen</text>
+  <text class="lp-h2" x="425" y="202">Agent: Claude</text>
+  <text class="lp-h3" x="425" y="220">angegeben, nicht geprüft</text>
+  <text class="lp-h2" x="425" y="250">Anlass:</text>
+  <text class="lp-h3" x="425" y="269">„Richte die Ausgabestelle</text>
+  <text class="lp-h3" x="425" y="287">auf dem NAS ein“</text>
+  <line class="lp-trenn" x1="425" y1="306" x2="625" y2="306"/>
+  <circle class="lp-ring" cx="525" cy="352" r="30"/>
+  <g class="lp-fp">
+    <path d="M510 363 a15 15 0 0 1 30 -7"/>
+    <path d="M515 367 a10 10 0 0 1 20 -6 v7"/>
+    <path d="M521 371 a5 5 0 0 1 10 -2 v9"/>
+    <path d="M506 352 a19 19 0 0 1 36 -6"/>
+  </g>
+  <text class="lp-fingertx" x="525" y="407">erlauben mit Finger</text>
+
+  <!-- A: Anschauen (du) -->
+  <path class="lp-weg" d="M280 240 H396" marker-end="url(#lp-pf)"/>
+  <circle class="lp-plakette lp-a" cx="338" cy="240" r="14"/>
+  <text class="lp-buchstabe" x="338" y="246">A</text>
+  <text class="lp-tat lp-m" x="350" y="214">anschauen</text>
+  <!-- G: Genehmigen (du, Finger) -->
+  <path class="lp-weg lp-finger" d="M396 274 H280" marker-end="url(#lp-pfg)"/>
+  <circle class="lp-plakette lp-g" cx="338" cy="274" r="14"/>
+  <text class="lp-buchstabe" x="338" y="280">G</text>
+  <text class="lp-tat lp-m" x="350" y="312">genehmigen</text>
+  <text class="lp-wer lp-m" x="350" y="332">genau diese</text>
+  <text class="lp-wer lp-m" x="350" y="350">Fassung</text>
+
+  <!-- Gerät: Myrling und Akte -->
+  <rect class="lp-box" x="780" y="212" width="240" height="88" rx="12"/>
+  <text class="lp-name" x="900" y="250">Myrling</text>
+  <text class="lp-was" x="900" y="274">des Geräts</text>
+  <rect class="lp-root" x="960" y="199" width="50" height="24" rx="6"/>
+  <text class="lp-roottx" x="985" y="216">root</text>
+  <rect class="lp-box lp-akte" x="780" y="70" width="240" height="68" rx="12"/>
+  <text class="lp-name" x="900" y="102">Akte</text>
+  <text class="lp-was" x="900" y="124">ein Vermerk je Lauf</text>
+  <!-- P: Protokollieren (Gerät) -->
+  <path class="lp-weg" d="M830 212 V142" marker-end="url(#lp-pf)"/>
+  <circle class="lp-plakette lp-p" cx="830" cy="178" r="14"/>
+  <text class="lp-buchstabe" x="830" y="184">P</text>
+  <text class="lp-tat" x="852" y="176">protokollieren</text>
+  <text class="lp-wer" x="852" y="194">in der Akte</text>
+
+  <!-- A: Ausführen (Gerät): der Auftrag geht unter dem Handy hindurch -->
+  <path class="lp-weg" d="M155 300 V468 H900 V304" marker-end="url(#lp-pf)"/>
+  <circle class="lp-plakette lp-x" cx="900" cy="378" r="14"/>
+  <text class="lp-buchstabe" x="900" y="384">A</text>
+  <text class="lp-tat" x="922" y="376">ausführen</text>
+  <text class="lp-wer" x="922" y="394">genau einmal</text>
+  <text class="lp-wer lp-m" x="525" y="491">Auftrag, mit deinem Finger unterschrieben</text>
+
+  <!-- Wer macht was -->
+  <text class="lp-wer lp-m" x="155" y="530">A und G machst du</text>
+  <text class="lp-wer lp-m" x="525" y="530">Vor dem Finger ist nichts passiert.</text>
+  <text class="lp-wer lp-m" x="900" y="530">A und P macht das Gerät</text>
+</svg>
+        <figcaption>Ein Lauf per Handy: Die KI legt nur vor, sie verbindet sich nie selbst mit dem Gerät.</figcaption>
+      </figure>
+      <p class="agap-schluss">Vor dem Finger ist nichts passiert: Sagst du nein oder antwortest nicht, läuft nichts.<br><b>Lauf? → AGAP. Die KI darf den Admin machen, besiegeln tust du.</b></p>
+    </div>
     <details class="mehr">
       <summary>Mehr erfahren</summary>
       <div class="je-sicht">
@@ -1453,7 +1660,7 @@ html[data-ruhig="an"] .handy { transform: rotate(-3deg); }
           <p>Mit KI gebaut, für KI bedienbar: Ein Agent findet die Funktionen aller Myrten über einen gemeinsamen Index und darf nur, was vereinbart ist.</p>
         </div>
         <div data-sicht="sicherheit">
-          <p><b>Das Siegel bleibt im Chip.</b> Das Myrsiegel unterschreibt jeden Auftrag einzeln und gibt seinen Schlüssel nur frei, wenn du zustimmst: am Handy mit dem Fingerabdruck, den der Sicherheitschip selbst prüft, am PC mit der TPM-PIN.</p>
+          <p><b>Das Siegel bleibt im Chip.</b> Das Myrsiegel unterschreibt jeden Auftrag einzeln und gibt seinen Schlüssel nur frei, wenn du zustimmst: am Handy mit dem Finger, den der Schlüsselspeicher selbst prüft, am PC mit der TPM-PIN.</p>
           <p>Eine KI ist ein eigener Teilnehmer, keine Person, und nur Personen besiegeln. Standardmäßig ist alles zu, und jeder Eingriff steht im Laufbuch.</p>
         </div>
       </div>
@@ -1484,9 +1691,9 @@ html[data-ruhig="an"] .handy { transform: rotate(-3deg); }
     <h2 class="kicker" id="a-haken">Zu schön, um wahr zu sein?</h2>
     <div class="je-sicht">
       <div data-sicht="anwender"><h3>Praktisch, aber wo ist der Haken?</h3>
-        <p>Du brauchst ein Handy mit der App, mehr nicht. Ein NAS macht es bequemer, nötig ist er nicht. Neue Geräte koppelst du per QR. Deine Daten bleiben in deinem Space, also verdient auch niemand an ihnen. Der Haken: Vieles ist noch im Bau. Was schon steht, zeigt die <a href="#bautafel">Bautafel</a>.</p></div>
+        <p>Du brauchst ein Handy mit der App, mehr nicht. Ein NAS macht es bequemer, nötig ist er nicht. Neue Geräte koppelst du per QR. Deine Daten bleiben in deinem Space, also verdient auch niemand an ihnen. Echt abgenommen sind sudo per Finger und der Lauf per Handy, bisher im eigenen Heimnetz. Der Haken: Vieles ist noch im Bau, etwa der Wurzel-Tresor in der App, und von außen hat es noch niemand erprobt. Was schon steht, zeigt die <a href="#bautafel">Bautafel</a>.</p></div>
       <div data-sicht="bastler"><h3>Erweiterbar? So weit, wie du baust.</h3>
-        <p>Eine Myrte ist ein Git-Projekt mit <code>myrapp.json</code>, ausgeliefert mit einem Befehl. Was andere bauen, findest du in ihren Spaces statt in einem Store, und Gutes <span class="tipp" tabindex="0" data-ankunft aria-describedby="tipp-mt4">schaust du durch<span class="tipp-zettel" role="tooltip" id="tipp-mt4">z.&nbsp;B. mit merge-train, dem voll integrierbaren Diff-Tool</span></span> und übernimmst es als Fork mit Abstammung. Der Haken: Die Formate wachsen noch. Sie werden nur erweitert, aber neue Myrten müssen alte Fassungen nicht mehr können.</p></div>
+        <p>Eine Myrte ist ein Git-Projekt mit <code>myrapp.json</code>, ausgeliefert mit einem Befehl. Was andere bauen, findest du in ihren Spaces statt in einem Store, und Gutes <span class="tipp" tabindex="0" data-ankunft aria-describedby="tipp-mt4">schaust du durch<span class="tipp-zettel" role="tooltip" id="tipp-mt4">z.&nbsp;B. mit merge-train, dem voll integrierbaren Diff-Tool</span></span> und übernimmst es als Fork mit Abstammung. Der Haken: Die Formate wachsen noch. Sie werden nur erweitert, aber neue Myrten müssen ältere Ausbauten nicht mehr können.</p></div>
       <div data-sicht="sicherheit"><h3>Sicher? Das sagen alle.</h3>
         <p>Darum zählt nur, was sich nachprüfen lässt: Die Wurzel bleibt offline, das Siegel verlässt den Chip nicht, nur Menschen besiegeln, und jeder Eingriff steht im Laufbuch. Wo es offene Bausteine gibt, baut MyrSpace auf ihnen auf. Der Haken: Von außen geprüft hat das noch niemand.</p>
         <details class="mehr grenzen">
@@ -1497,7 +1704,7 @@ html[data-ruhig="an"] .handy { transform: rotate(-3deg); }
             <li><b>Nicht, dass die KI keine Fehler macht.</b> Nur, dass sie ohne deinen Finger nichts verändert.</li>
             <li><b>Keine Heilung für einen übernommenen Rechner.</b> Wer dort schon root ist, bleibt es. Ohne dein Siegel verändert er aber deine anderen Geräte nicht.</li>
             <li><b>Nicht für die Ewigkeit.</b> Wird ein Verfahren unsicher, braucht dein Space eine neue Wurzel, und alle Geräte werden neu gekoppelt. Wie sich viele Spaces ohne Mitte auf ein neues Verfahren einigen, ist noch offen.</li>
-            <li><b>Nicht nur mit Handy, aber am besten damit.</b> Es geht auch mit einem USB-Sicherheitsschlüssel oder der PIN des Sicherheitschips am PC, für den Notfall gibt es ein Notfallblatt. Das ist unbequemer: Nur das Handy zeigt an, was du gerade besiegelst, und ohne Handy gibt es kein sudo per Finger. Auch alte Handys können nicht alles, manche Chips unterschreiben nur und entschlüsseln nicht.</li>
+            <li><b>Nicht nur mit Handy, aber am besten damit.</b> Es geht auch mit einem USB-Sicherheitsschlüssel oder der PIN des Schlüsselspeichers am PC, für den Notfall gibt es ein Notfallblatt. Das ist unbequemer: Nur das Handy zeigt an, was du gerade besiegelst, und ohne Handy gibt es kein sudo per Finger. Auch alte Handys können nicht alles, manche Chips unterschreiben nur und entschlüsseln nicht.</li>
           </ul>
           <p><b>Und fremd heißt nicht verboten.</b> Ein fremder Dienst darf Daten aufbewahren, wenn er nur Verschlüsseltes sieht, etwa eine Sicherung außer Haus. Er hält die Bytes, lesen kann er sie nicht, und dein Space hängt nicht an ihm. Das ist geplant.</p>
         </details></div>
@@ -1549,7 +1756,7 @@ html[data-ruhig="an"] .handy { transform: rotate(-3deg); }
         <li data-ring="2"><b>Dein Space.</b> Die Wurzel bleibt offline, der NAS stellt Ausweise aus und liefert Myrten aus. Auf jedem Gerät schläft ein Myrling, bis ihn ein Myrtag anspricht.</li>
         <li data-ring="3"><b>Haushalt.</b> Weitere Personen bekommen eigene Ausweise unter derselben Wurzel. Jede Funktion einer Myrte erklärt, ob sie nur für dich gedacht ist oder für alle im Haushalt.</li>
         <li data-ring="4"><b>Kreise.</b> Befreunden heißt gegenseitig QR scannen oder einen Einladungscode einlösen. Das ergibt eine Freigabe für den Kreis „Freunde“, in der Firma gibt es eigene Kreise.</li>
-        <li data-ring="5"><b>Föderation.</b> Eine Myrte ist ein Git-Projekt mit ein paar Metadaten mehr. Statt eines Stores hat jeder Space ein öffentliches Protokoll, um Myrten zu suchen, und Forks tragen ihre Abstammung.</li>
+        <li data-ring="5"><b>Föderation.</b> Eine Myrte ist ein Git-Projekt mit ein paar Metadaten mehr. Statt eines Stores hat jeder Space ein öffentliches Protokoll für die Myrten-Suche, und Forks tragen ihre Abstammung.</li>
       </ol>
       <ol data-sicht="sicherheit">
         <li data-ring="1"><b>Taschen-Space.</b> Andere Spaces behandeln ihn vorsichtig: Bei ihnen darf er nichts installieren und nichts ausführen, und Freigaben gelten höchstens ein Jahr.</li>
@@ -1565,7 +1772,7 @@ html[data-ruhig="an"] .handy { transform: rotate(-3deg); }
 
   <!-- ═════ Bautafel: Stand der Entwicklung und der Seite, zugleich der Fahrplan ═════ -->
   <section class="abschnitt anker bautafel" id="bautafel" aria-labelledby="a-bau">
-    <h2 class="kicker" id="a-bau">Bautafel · Stand 20.11.2026</h2>
+    <h2 class="kicker" id="a-bau">Bautafel · Stand 11.12.2026</h2>
     <h3>Hier wird noch gebaut.</h3>
     <p class="bau-intro">Was schon steht und was noch kommt. Zeig auf einen Punkt oder tipp ihn an, dann erzählt er mehr.</p>
     <ul class="bau-legende" aria-label="Zeichen">
@@ -1578,36 +1785,40 @@ html[data-ruhig="an"] .handy { transform: rotate(-3deg); }
       <h4>MyrSpace selbst <small>in vier Phasen</small></h4>
       <ol class="bau-pfad">
       <li class="fertig" tabindex="0" aria-describedby="bau-p1"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">fertig: </span><span class="bau-titel"><small>Phase 1</small>Myrthen&shy;hain</span><span class="bau-zettel" role="tooltip" id="bau-p1">Abgeschlossen, das war der erste Test: Apps auf dem NAS, jede mit eigenem Namen und https. Neue Apps kommen mit <code>myr-deploy</code>.</span></span></li>
-      <li class="dran" tabindex="0" aria-describedby="bau-p2"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">läuft: </span><span class="bau-titel"><small>Phase 2</small>Ausweise</span><span class="bau-zettel" role="tooltip" id="bau-p2">Läuft gerade. Jedes Gerät bekommt Ausweise, und was etwas ändert, besiegelst du mit dem Finger. Erst Fassung 1, dann Fassung 2.</span></span></li>
+      <li class="dran" tabindex="0" aria-describedby="bau-p2"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">läuft: </span><span class="bau-titel"><small>Phase 2</small>Ausweise</span><span class="bau-zettel" role="tooltip" id="bau-p2">Läuft gerade. Jedes Gerät bekommt Ausweise, und was etwas ändert, besiegelst du mit dem Finger. Erst Ausbau 1, dann Ausbau 2.</span></span></li>
       <li class="idee" tabindex="0" aria-describedby="bau-p3"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">geplant: </span><span class="bau-titel"><small>Phase 3</small>Contai&shy;ner</span><span class="bau-zettel" role="tooltip" id="bau-p3">MyrSpace als Container mit Einrichtungsbefehl, damit Freunde es selbst aufsetzen. Erst wenn Phase 2 bei dir stabil läuft. Teils noch Idee, vieles schon gut durchdacht.</span></span></li>
       <li class="idee" tabindex="0" aria-describedby="bau-p4"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">geplant: </span><span class="bau-titel"><small>Phase 4</small>Föde&shy;ration</span><span class="bau-zettel" role="tooltip" id="bau-p4">Gerät zu Gerät und Spaces untereinander: Fenster zum Fernseher, Bildschirm teilen, Freundschaft schließen. Teils noch Idee, vieles schon gut durchdacht.</span></span></li>
       </ol>
-      <h5 class="bau-unter">Phase 2, Fassung 1 „AGAP“<span class="bau-zahl"></span></h5>
+      <h5 class="bau-unter">Phase 2, Ausbau 1 „AGAP“<span class="bau-zahl"></span></h5>
       <span class="bau-balken" aria-hidden="true"><i></i></span>
       <p class="bau-ziel">Anschauen, Genehmigen, Ausführen, Protokollieren: Ein Skript, auch von einer KI, läuft erst, wenn du am Handy den Finger auflegst.
         Was sie dir bringt, steht unten bei den Use Cases.</p>
       <ul class="bau-liste">
         <li class="fertig" tabindex="0" aria-describedby="bau-z2"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">fertig: </span><span class="bau-titel">Proben: Finger am Handy, Ausweis im Browser, sudo-Modul</span><span class="bau-zettel" role="tooltip" id="bau-z2">Fünf Wegwerf-Versuche vom 14. bis 16.11., alle bestanden. Der Finger gilt je Unterschrift und nur bei entsperrtem Handy.</span></span></li>
         <li class="fertig" tabindex="0" aria-describedby="bau-z3"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">fertig: </span><span class="bau-titel">Namensdienst entschieden</span><span class="bau-zettel" role="tooltip" id="bau-z3">Die FritzBox bleibt DNS-Server. Ist der NAS aus, hat das Heimnetz trotzdem Namen.</span></span></li>
-        <li class="fertig" tabindex="0" aria-describedby="bau-z4"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">fertig: </span><span class="bau-titel">Ausweis-Formate als Entwurf abgenickt</span><span class="bau-zettel" role="tooltip" id="bau-z4">Entwurf 5 vom 19.11.: Ausweise und Briefe, wer was unterschreiben darf, sudo über das Handy. Festgeschrieben wird erst mit Fassung 1.</span></span></li>
-        <li class="dran" tabindex="0" aria-describedby="bau-z5"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">als Nächstes: </span><span class="bau-titel">Zwei offene Fragen zur Fassung 1</span><span class="bau-zettel" role="tooltip" id="bau-z5">Wie Argumente in einen Lauf kommen und was ins Protokoll gehört. Vorschläge liegen, der PO schaut noch.</span></span></li>
-        <li class="dran" tabindex="0" aria-describedby="bau-z6"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">als Nächstes: </span><span class="bau-titel">Prüfung und Testsatz</span><span class="bau-zettel" role="tooltip" id="bau-z6">Eine Prüfung in Python, eine in Kotlin. Beide müssen denselben Satz guter und absichtlich falscher Ausweise bestehen.</span></span></li>
-        <li class="idee" tabindex="0" aria-describedby="bau-z0"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">geplant: </span><span class="bau-titel">Schnittstellen für Fassung 1</span><span class="bau-zettel" role="tooltip" id="bau-z0">Neun kurze Dokumente: wie sudo, Myrling, App, NAS und die Werkzeuge miteinander reden. Erst dann lassen sich Tests schreiben.</span></span></li>
-        <li class="idee" tabindex="0" aria-describedby="bau-z7"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">geplant: </span><span class="bau-titel">Wurzel, Ausgabestelle, Koppeln per QR</span><span class="bau-zettel" role="tooltip" id="bau-z7">Die Wurzel bleibt offline. Der NAS stellt Ausweise aus, das Handy koppelt per QR, Sperrbriefe ziehen zurück.</span></span></li>
-        <li class="idee" tabindex="0" aria-describedby="bau-z8"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">geplant: </span><span class="bau-titel">Myrling auf dem Rechner</span><span class="bau-zettel" role="tooltip" id="bau-z8">Lauscht im Heimnetz. Ein root-Helfer lässt sudo nur zu, wenn vom Handy eine Erlaubnis kommt.</span></span></li>
-        <li class="idee" tabindex="0" aria-describedby="bau-z9"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">geplant: </span><span class="bau-titel">MyrSpace-App fürs Handy</span><span class="bau-zettel" role="tooltip" id="bau-z9">Zeigt dir, was gleich passieren soll. Finger drauf, die Erlaubnis geht zurück an den Rechner.</span></span></li>
-        <li class="idee" tabindex="0" aria-describedby="bau-z10"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">geplant: </span><span class="bau-titel">Der Test: sudo mit dem Finger</span><span class="bau-zettel" role="tooltip" id="bau-z10">Ein Skript läuft per sudo, du bestätigst am Handy, und danach steht der Lauf im Laufbuch.</span></span></li>
+        <li class="fertig" tabindex="0" aria-describedby="bau-z4"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">fertig: </span><span class="bau-titel">Ausweis-Formate als Entwurf abgenickt</span><span class="bau-zettel" role="tooltip" id="bau-z4">Entwurf 5 vom 19.11.: Ausweise und Briefe, wer was unterschreiben darf, sudo über das Handy. Festgeschrieben wird erst mit Ausbau 1.</span></span></li>
+        <li class="dran" tabindex="0" aria-describedby="bau-z5"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">als Nächstes: </span><span class="bau-titel">Zwei offene Fragen zu Ausbau 1</span><span class="bau-zettel" role="tooltip" id="bau-z5">Wie Argumente in einen Lauf kommen und was in die Akte gehört. Vorschläge liegen, der PO schaut noch.</span></span></li>
+        <li class="fertig" tabindex="0" aria-describedby="bau-z6"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">fertig: </span><span class="bau-titel">Prüfung und Testsatz</span><span class="bau-zettel" role="tooltip" id="bau-z6">Eine Prüfung in Python, eine in Kotlin. Beide müssen denselben Satz guter und absichtlich falscher Ausweise bestehen.</span></span></li>
+        <li class="fertig" tabindex="0" aria-describedby="bau-z0"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">fertig: </span><span class="bau-titel">Schnittstellen für Ausbau 1</span><span class="bau-zettel" role="tooltip" id="bau-z0">Neun kurze Dokumente: wie sudo, Myrling, App, NAS und die Werkzeuge miteinander reden. Erst dann lassen sich Tests schreiben.</span></span></li>
+        <li class="fertig" tabindex="0" aria-describedby="bau-z7"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">fertig: </span><span class="bau-titel">Wurzel, Ausgabestelle, Koppeln per QR</span><span class="bau-zettel" role="tooltip" id="bau-z7">Die Wurzel bleibt offline. Der NAS stellt Ausweise aus, das Handy koppelt per QR, Sperrbriefe ziehen zurück.</span></span></li>
+        <li class="fertig" tabindex="0" aria-describedby="bau-z8"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">fertig: </span><span class="bau-titel">Myrling auf dem Rechner</span><span class="bau-zettel" role="tooltip" id="bau-z8">Lauscht im Heimnetz. Ein root-Helfer lässt sudo nur zu, wenn vom Handy eine Erlaubnis kommt.</span></span></li>
+        <li class="fertig" tabindex="0" aria-describedby="bau-z9"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">fertig: </span><span class="bau-titel">MyrSpace-App fürs Handy</span><span class="bau-zettel" role="tooltip" id="bau-z9">Zeigt dir, was gleich passieren soll. Finger drauf, die Erlaubnis geht zurück an den Rechner. Am echten Handy erprobt.</span></span></li>
+        <li class="fertig" tabindex="0" aria-describedby="bau-z10"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">fertig: </span><span class="bau-titel">Der Test: sudo mit dem Finger</span><span class="bau-zettel" role="tooltip" id="bau-z10">Ein Skript läuft per sudo, du bestätigst am Handy, und danach steht der Lauf im Laufbuch. Bestanden, am eigenen Rechner.</span></span></li>
+        <li class="fertig" tabindex="0" aria-describedby="bau-z11"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">fertig: </span><span class="bau-titel">Lauf per Handy</span><span class="bau-zettel" role="tooltip" id="bau-z11">Die KI legt eine Änderung vor, das Handy zeigt Skript, Anlass und wer fragt, der Finger macht daraus einen Auftrag. Das Gerät führt genau das aus und vermerkt es in seiner Akte. Echt abgenommen.</span></span></li>
+        <li class="dran" tabindex="0" aria-describedby="bau-z12"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">im Bau: </span><span class="bau-titel">Geräte aufnehmen, Schutz, Notzugang</span><span class="bau-zettel" role="tooltip" id="bau-z12">Geräte in den Space aufnehmen, Schutz je Gerät, Notzugang am Gerät selbst. Gebaut und in einer Test-VM geprüft, die Abnahme am echten Gerät steht noch aus.</span></span></li>
+        <li class="dran" tabindex="0" aria-describedby="bau-z13"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">im Bau: </span><span class="bau-titel">MyrMePls</span><span class="bau-zettel" role="tooltip" id="bau-z13">Ein Gerät gibt seinen Myrling an ein neues weiter: zwei Befehle am neuen Gerät, ein Knopf und 16 Prüfzeichen am Handy.</span></span></li>
+        <li class="dran" tabindex="0" aria-describedby="bau-z14"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">im Bau: </span><span class="bau-titel">Wurzel-Tresor</span><span class="bau-zettel" role="tooltip" id="bau-z14">Die Wurzel des Space wegsperren und aufschließen, per Handy und Finger oder mit sechs Wörtern. Der Teil in der App ist noch im Bau.</span></span></li>
       </ul>
     </div>
-    <div class="bau-gruppe" data-beschrieben="9" data-einheit="Use Cases">
-      <h4>Was Fassung 1 kann<span class="bau-zahl"></span></h4>
+    <div class="bau-gruppe" data-beschrieben="8" data-einheit="Use Cases">
+      <h4>Was Ausbau 1 kann<span class="bau-zahl"></span></h4>
       <span class="bau-balken" aria-hidden="true"><i></i><b></b></span>
-      <p class="bau-ziel">Was du mit der ersten Fassung tun kannst. Gebaut ist noch keiner, 9 sind schon ausgearbeitet (gestreift).</p>
+      <p class="bau-ziel">Was du mit Ausbau 1 tun kannst. Echt abgenommen sind zwei: sudo per Finger und die KI, die einen Rechner ändert. Weitere 8 sind schon ausgearbeitet (gestreift).</p>
       <ul class="bau-liste">
         <li class="idee" tabindex="0" aria-describedby="bau-u1"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">geplant: </span><span class="bau-titel">Space einrichten</span><span class="bau-zettel" role="tooltip" id="bau-u1">Am PC MyrSpace installieren, das Handy per QR koppeln, den Finger einrichten.</span></span></li>
         <li class="idee" tabindex="0" aria-describedby="bau-u2"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">geplant: </span><span class="bau-titel">Rechner aufnehmen</span><span class="bau-zettel" role="tooltip" id="bau-u2">Ein weiterer Rechner bekommt den Myrling: einmal klassisch mit Passwort, dann QR scannen und Finger.</span></span></li>
-        <li class="idee ausgearbeitet" tabindex="0" aria-describedby="bau-u3"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">ausgearbeitet: </span><span class="bau-titel">sudo per Finger</span><span class="bau-zettel" role="tooltip" id="bau-u3">Das Handy zeigt Rechner, Nutzer und den echten Befehl. Finger drauf, er läuft. Schneller als ein langes Passwort.</span></span></li>
-        <li class="idee" tabindex="0" aria-describedby="bau-u4"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">geplant: </span><span class="bau-titel">Die KI ändert einen Rechner</span><span class="bau-zettel" role="tooltip" id="bau-u4">Ein Agent führt ein Skript mit Admin-Rechten aus, du bestätigst am Handy, und es läuft genau das bestätigte Skript.</span></span></li>
+        <li class="fertig" tabindex="0" aria-describedby="bau-u3"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">fertig: </span><span class="bau-titel">sudo per Finger</span><span class="bau-zettel" role="tooltip" id="bau-u3">Das Handy zeigt Rechner, Nutzer und den echten Befehl. Finger drauf, er läuft. Schneller als ein langes Passwort. Schon echt erprobt, am eigenen Rechner.</span></span></li>
+        <li class="fertig" tabindex="0" aria-describedby="bau-u4"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">fertig: </span><span class="bau-titel">Die KI ändert einen Rechner</span><span class="bau-zettel" role="tooltip" id="bau-u4">Ein Agent legt ein Skript vor, du siehst Skript, Anlass und wer fragt und bestätigst am Handy. Es läuft genau das bestätigte Skript, und der Lauf steht in der Akte. Echt abgenommen.</span></span></li>
         <li class="idee" tabindex="0" aria-describedby="bau-u5"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">geplant: </span><span class="bau-titel">Später nachlesen</span><span class="bau-zettel" role="tooltip" id="bau-u5">Jeder Lauf steht im Laufbuch, mit dem, was wirklich lief, und dem Unterschied zum letzten Mal. Anschauen geht jederzeit, nicht nur sofort.</span></span></li>
         <li class="idee ausgearbeitet" tabindex="0" aria-describedby="bau-u6"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">ausgearbeitet: </span><span class="bau-titel">Untergeschobenes sudo</span><span class="bau-zettel" role="tooltip" id="bau-u6">Ein Programm schiebt dir ein falsches sudo unter. Es bekommt kein Passwort, und am Handy steht nur sein eigener Befehl, den du ablehnst.</span></span></li>
         <li class="idee ausgearbeitet" tabindex="0" aria-describedby="bau-u7"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">ausgearbeitet: </span><span class="bau-titel">Notzugang ohne Handy</span><span class="bau-zettel" role="tooltip" id="bau-u7">Handy leer oder kaputt: An der Konsole hilft das Passwort vom Notfallblatt, aber nur, wenn wirklich kein Handy erreichbar ist.</span></span></li>
@@ -1620,19 +1831,19 @@ html[data-ruhig="an"] .handy { transform: rotate(-3deg); }
         <li class="idee ausgearbeitet" tabindex="0" aria-describedby="bau-u14"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">ausgearbeitet: </span><span class="bau-titel">Rettung über die Ablage</span><span class="bau-zettel" role="tooltip" id="bau-u14">Streikt der Finger, legst du einen Rettungsbrief der Wurzel in die Ablage oder auf einen Stick: sudo geht wieder mit Passwort, oder die Einstellungen springen zurück vor den letzten Lauf.</span></span></li>
         <li class="idee" tabindex="0" aria-describedby="bau-u15"><i class="kasten" aria-hidden="true"></i><span class="bau-text"><span class="unsichtbar">geplant: </span><span class="bau-titel">Die KI als eigener Teilnehmer</span><span class="bau-zettel" role="tooltip" id="bau-u15">Ein Agent hat eigene Rechte, wie ein Vertrag mit dir. Fest Vereinbartes darf er ohne Finger, alles andere fragt er an. Im Laufbuch steht: Der Agent wollte, du hast bestätigt.</span></span></li>
       </ul>
-      <p class="bau-danach"><b>Danach</b> kommen noch 39 Use Cases, die für Fassung 1 keine Rolle spielen: <b>Fassung 2</b> mit 6 (säen ohne NAS, signierte Bündel, Ersatz-Handy),
+      <p class="bau-danach"><b>Danach</b> kommen noch 39 Use Cases, die für Ausbau 1 keine Rolle spielen: <b>Ausbau 2</b> mit 6 (säen ohne NAS, signierte Bündel, Ersatz-Handy),
         <b>Myrten, die einziehen</b> mit 18 (Spielzeit-Wächter, MyrPass, MyrDrive …) und <b>spätere Phasen</b> mit 15 (Familie, Freunde, Firma, Föderation).
         Darunter sind noch Ideen, viele sind aber schon gut durchdacht und geplant.</p>
     </div>
   </section>
 
 
-  <!-- ═════ Schluss: eine Botschaft an alle Sichten, Fragen und Kommentare auf GitHub bis zur ersten Fassung ═════ -->
+  <!-- ═════ Schluss: eine Botschaft an alle Sichten, Fragen und Kommentare auf GitHub bis Ausbau 1 ═════ -->
   <section class="abschnitt anker schluss" id="schluss" aria-labelledby="a-schluss">
     <img class="schluss-myrte" src="myrte.svg" alt="" width="64" height="64">
     <h2 class="kicker" id="a-schluss">Und jetzt du</h2>
     <h3>Noch ist MyrSpace ein Plan. Red mit.</h3>
-    <p>Bis die erste Fassung erscheint, sammeln wir Fragen und Kommentare auf GitHub. Was ist unklar, was fehlt, wo hält es nicht? Ob Anwender, Bastler, Konzerner oder Cyberpunk: Jede Frage hilft, und jeder Einwand macht es besser.</p>
+    <p>Bis Ausbau 1 fertig ist, sammeln wir Fragen und Kommentare auf GitHub. Was ist unklar, was fehlt, wo hält es nicht? Ob Anwender, Bastler, Konzerner oder Cyberpunk: Jede Frage hilft, und jeder Einwand macht es besser.</p>
     <p class="schluss-knopf-reihe"><a class="mitmach-knopf schluss-knopf" href="https://github.com/Myricaulus/myrspace-pitch/discussions/1">Fragen und Kommentare auf GitHub →</a></p>
     <p class="schluss-klein">Lesen geht ohne Anmeldung, zum Schreiben brauchst du ein GitHub-Konto.</p>
     <p class="schluss-vision">Dann fangen wir zusammen an, die Vision von MyrSpace Wirklichkeit werden zu lassen.</p>
@@ -3189,7 +3400,7 @@ html[data-ruhig="an"] .handy { transform: rotate(-3deg); }
       feld.textContent = ''; nachricht('Du', b.frage);
       await warte(500); denkt.hidden = false;
       await warte(1700); if (!weiter()) return;
-      // Die Zeile des Updates bleibt sichtbar, durchgestrichen; die Fassung des Agenten kommt darunter
+      // Die Zeile des Updates bleibt sichtbar, durchgestrichen; die Version des Agenten kommt darunter
       const nr = ziel.children[1].textContent;
       ziel.classList.replace('plus', 'minus'); ziel.classList.add('alt');
       ziel.children[1].textContent = ''; ziel.children[2].textContent = '−';
@@ -3219,7 +3430,8 @@ html[data-ruhig="an"] .handy { transform: rotate(-3deg); }
 </script>
 <script>
 // Stand, letzter Besuch und was seitdem neu ist. Gemerkt wird nur im eigenen Browser: welchen Stand man zuletzt
-// gesehen hat und wann. Im Zweifel (nichts gemerkt, Speicher gesperrt) bleibt die ganze Liste offen.
+// gesehen hat und wann. Offen ist die Liste nur, wenn seit dem letzten Besuch etwas dazukam; wer zum ersten Mal da ist
+// (oder nichts gemerkt werden kann), sieht nur die zugeklappte Zeile und klappt bei Bedarf selbst auf.
 (() => {
   const zeile = document.querySelector('.besuch'), meta = document.querySelector('meta[name="myr-stand"]'), box = document.querySelector('.neu-box');
   if (!zeile || !meta || !box) return;
@@ -3248,9 +3460,9 @@ html[data-ruhig="an"] .handy { transform: rotate(-3deg); }
   });
   const n = eintraege.filter(li => li.classList.contains('ist-neu')).length;
   const titel = box.querySelector('.neu-titel');
-  if (n) titel.textContent = n === 1 ? 'Seit deinem letzten Besuch ist eines neu' : `Seit deinem letzten Besuch sind ${n} Dinge neu`;
+  if (n) { titel.textContent = n === 1 ? 'Seit deinem letzten Besuch ist eines neu' : `Seit deinem letzten Besuch sind ${n} Dinge neu`; box.open = true; }
   else if (gesehen && !isNaN(gesehen)) {
-    box.open = false; box.classList.add('ruhig');
+    box.classList.add('ruhig');
     if (!(stand > gesehen)) { const u = document.createElement('span'); u.textContent = '· seitdem unverändert'; zeile.append(u); }
   }
 })();

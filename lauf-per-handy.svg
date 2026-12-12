@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="lpb" viewBox="0 0 1060 550" role="img" aria-label="Ein Lauf per Handy in drei Spalten: Dein Rechner, dein Handy, das Gerät. Die KI auf deinem Rechner legt eine Änderung nur vor und verbindet sich nie selbst mit dem Gerät. A wie Anschauen: Der Myrling deines Rechners reicht den Antrag an dein Handy. Es zeigt Skript, Anlass und wer fragt. G wie Genehmigen: Dein Finger gibt genau diese Fassung frei und macht daraus einen Auftrag. A wie Ausführen: Der Auftrag geht unterhalb des Handys zum Myrling des Geräts, der ihn prüft und genau einmal ausführt, als root. P wie Protokollieren: Er vermerkt den Lauf in der Akte des Geräts.">
+  <style>
+    /* Eigenständig: hell und dunkel über prefers-color-scheme, Farben wie die Pitch-Seite.
+       In der Pitch-Seite gelten stattdessen deren Variablen (var(--tx, …) usw.), auch beim Umschalten von Hand. */
+    svg.lpb { --lp-tx: var(--tx, #2f2552); --lp-tx2: var(--tx2, #5b4d8f); --lp-tx3: var(--tx3, #3f7a4a);
+      --lp-haus: var(--haus, #6a5a9c); --lp-fenster: var(--fenster, #ffcf73); --lp-neon: var(--neon, #3f9a4a);
+      --lp-grund: var(--grund, #f7f4ee); --lp-rand: var(--panel-rand, rgba(106, 90, 156, .28));
+      --lp-linie: var(--tx, #2f2552); --lp-zone: rgba(106, 90, 156, .08);
+      --lp-knopf: var(--knopf, #2f2552); --lp-knopf-tx: var(--knopf-tx, #f5f3ee);
+      --lp-a: var(--agap-a, #2a66c9); --lp-g: var(--agap-g, #2f7f3c); --lp-x: var(--agap-x, #a85f08);
+      --lp-p: var(--agap-p, #9a3f92); --lp-agap-tx: var(--agap-tx, #fff); }
+    @media (prefers-color-scheme: dark) {
+      svg.lpb { --lp-tx: var(--tx, #f5f3ee); --lp-tx2: var(--tx2, #b8a8ee); --lp-tx3: var(--tx3, #7fbf7c);
+        --lp-haus: var(--haus, #b8a8ee); --lp-fenster: var(--fenster, #ffc867); --lp-neon: var(--neon, #86f08a);
+        --lp-grund: var(--grund, #17122a); --lp-rand: var(--panel-rand, rgba(184, 168, 238, .26));
+        --lp-linie: var(--tx, #f5f3ee); --lp-zone: rgba(184, 168, 238, .07);
+        --lp-knopf: var(--knopf, #b8a8ee); --lp-knopf-tx: var(--knopf-tx, #17122a);
+        --lp-a: var(--agap-a, #7fb0ff); --lp-g: var(--agap-g, #86f08a); --lp-x: var(--agap-x, #ffc867);
+        --lp-p: var(--agap-p, #ec9be4); --lp-agap-tx: var(--agap-tx, #17122a); }
+    }
+    svg.lpb:root { background: var(--lp-grund); } /* nur, wenn die Datei allein steht */
+    svg.lpb { color: var(--lp-tx); font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .lpb .lp-zone { fill: var(--lp-zone); stroke: var(--lp-rand); stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .lpb .lp-kopf { font-size: 21px; font-weight: 700; fill: var(--lp-tx); text-anchor: middle; }
+    .lpb .lp-box { fill: var(--lp-grund); stroke: var(--lp-haus); stroke-width: 1.8; }
+    .lpb .lp-box.lp-akte { stroke-dasharray: none; }
+    .lpb .lp-name { font-size: 20px; font-weight: 700; fill: var(--lp-tx); text-anchor: middle; }
+    .lpb .lp-was { font-size: 16px; fill: var(--lp-tx2); text-anchor: middle; }
+    .lpb .lp-root { fill: var(--lp-fenster); }
+    .lpb .lp-roottx { font-size: 14px; font-weight: 700; fill: #2f2552; text-anchor: middle; }
+    .lpb .lp-weg { fill: none; stroke: var(--lp-linie); stroke-width: 2; opacity: .75; }
+    .lpb .lp-weg.lp-finger { stroke: var(--lp-neon); stroke-width: 2.8; opacity: 1; }
+    .lpb .lp-spitze { fill: var(--lp-linie); opacity: .75; }
+    .lpb .lp-spitze.lp-finger { fill: var(--lp-neon); opacity: 1; }
+    /* AGAP: je Schritt eine Farbe wie auf der Pitch-Seite (A anschauen, G genehmigen, X = A ausführen, P protokollieren) */
+    .lpb .lp-plakette.lp-a { fill: var(--lp-a); }
+    .lpb .lp-plakette.lp-g { fill: var(--lp-g); }
+    .lpb .lp-plakette.lp-x { fill: var(--lp-x); }
+    .lpb .lp-plakette.lp-p { fill: var(--lp-p); }
+    .lpb .lp-buchstabe { font-size: 17px; font-weight: 700; fill: var(--lp-agap-tx); text-anchor: middle; }
+    .lpb .lp-tat { font-size: 17px; font-weight: 700; fill: var(--lp-tx); }
+    .lpb .lp-tat.lp-m { text-anchor: middle; }
+    .lpb .lp-wer { font-size: 15px; fill: var(--lp-tx2); }
+    .lpb .lp-wer.lp-m { text-anchor: middle; }
+    .lpb .lp-handy { fill: var(--lp-grund); stroke: var(--lp-haus); stroke-width: 3; }
+    .lpb .lp-schirm { fill: none; stroke: var(--lp-rand); stroke-width: 1.5; }
+    .lpb .lp-h1 { font-size: 17px; font-weight: 700; fill: var(--lp-tx); }
+    .lpb .lp-h2 { font-size: 15px; fill: var(--lp-tx); }
+    .lpb .lp-h3 { font-size: 14px; fill: var(--lp-tx2); }
+    .lpb .lp-ok { font-size: 15px; font-weight: 700; fill: var(--lp-tx3); }
+    .lpb .lp-trenn { stroke: var(--lp-rand); stroke-width: 1.2; }
+    .lpb .lp-ring { fill: none; stroke: var(--lp-neon); stroke-width: 2.6; opacity: .55; }
+    .lpb .lp-fp { fill: none; stroke: var(--lp-neon); stroke-width: 2.2; stroke-linecap: round; }
+    .lpb .lp-fingertx { font-size: 16px; font-weight: 700; fill: var(--lp-tx3); text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="lp-pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="lp-spitze"/></marker>
+    <marker id="lp-pfg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="lp-spitze lp-finger"/></marker>
+  </defs>
+
+  <!-- Spaltenköpfe und Zonen -->
+  <text class="lp-kopf" x="155" y="28">Dein Rechner</text>
+  <text class="lp-kopf" x="525" y="28">Dein Handy</text>
+  <text class="lp-kopf" x="900" y="28">Das Gerät</text>
+  <rect class="lp-zone" x="10" y="42" width="282" height="458" rx="16"/>
+  <rect class="lp-zone" x="750" y="42" width="300" height="458" rx="16"/>
+
+  <!-- Rechner: KI und Myrling -->
+  <rect class="lp-box" x="30" y="70" width="250" height="68" rx="12"/>
+  <text class="lp-name" x="155" y="102">KI / Agent</text>
+  <text class="lp-was" x="155" y="124">hat eine Änderung vor</text>
+  <path class="lp-weg" d="M155 138 V208" marker-end="url(#lp-pf)"/>
+  <text class="lp-wer" x="167" y="180">legt nur vor</text>
+  <rect class="lp-box" x="30" y="212" width="250" height="88" rx="12"/>
+  <text class="lp-name" x="155" y="250">Myrling</text>
+  <text class="lp-was" x="155" y="274">deines Rechners</text>
+
+  <!-- Handy -->
+  <rect class="lp-handy" x="400" y="48" width="250" height="392" rx="28"/>
+  <rect class="lp-schirm" x="413" y="68" width="224" height="352" rx="14"/>
+  <text class="lp-h1" x="425" y="97">Lauf auf dem NAS</text>
+  <text class="lp-h3" x="425" y="117">von deinem Rechner</text>
+  <text class="lp-h2" x="425" y="147" font-weight="700" style="font-size:14px">07-ausgabestelle.idem.sh</text>
+  <text class="lp-ok" x="425" y="172">✓ am Rechner gesehen</text>
+  <text class="lp-h2" x="425" y="202">Agent: Claude</text>
+  <text class="lp-h3" x="425" y="220">angegeben, nicht geprüft</text>
+  <text class="lp-h2" x="425" y="250">Anlass:</text>
+  <text class="lp-h3" x="425" y="269">„Richte die Ausgabestelle</text>
+  <text class="lp-h3" x="425" y="287">auf dem NAS ein“</text>
+  <line class="lp-trenn" x1="425" y1="306" x2="625" y2="306"/>
+  <circle class="lp-ring" cx="525" cy="352" r="30"/>
+  <g class="lp-fp">
+    <path d="M510 363 a15 15 0 0 1 30 -7"/>
+    <path d="M515 367 a10 10 0 0 1 20 -6 v7"/>
+    <path d="M521 371 a5 5 0 0 1 10 -2 v9"/>
+    <path d="M506 352 a19 19 0 0 1 36 -6"/>
+  </g>
+  <text class="lp-fingertx" x="525" y="407">erlauben mit Finger</text>
+
+  <!-- A: Anschauen (du) -->
+  <path class="lp-weg" d="M280 240 H396" marker-end="url(#lp-pf)"/>
+  <circle class="lp-plakette lp-a" cx="338" cy="240" r="14"/>
+  <text class="lp-buchstabe" x="338" y="246">A</text>
+  <text class="lp-tat lp-m" x="350" y="214">anschauen</text>
+  <!-- G: Genehmigen (du, Finger) -->
+  <path class="lp-weg lp-finger" d="M396 274 H280" marker-end="url(#lp-pfg)"/>
+  <circle class="lp-plakette lp-g" cx="338" cy="274" r="14"/>
+  <text class="lp-buchstabe" x="338" y="280">G</text>
+  <text class="lp-tat lp-m" x="350" y="312">genehmigen</text>
+  <text class="lp-wer lp-m" x="350" y="332">genau diese</text>
+  <text class="lp-wer lp-m" x="350" y="350">Fassung</text>
+
+  <!-- Gerät: Myrling und Akte -->
+  <rect class="lp-box" x="780" y="212" width="240" height="88" rx="12"/>
+  <text class="lp-name" x="900" y="250">Myrling</text>
+  <text class="lp-was" x="900" y="274">des Geräts</text>
+  <rect class="lp-root" x="960" y="199" width="50" height="24" rx="6"/>
+  <text class="lp-roottx" x="985" y="216">root</text>
+  <rect class="lp-box lp-akte" x="780" y="70" width="240" height="68" rx="12"/>
+  <text class="lp-name" x="900" y="102">Akte</text>
+  <text class="lp-was" x="900" y="124">ein Vermerk je Lauf</text>
+  <!-- P: Protokollieren (Gerät) -->
+  <path class="lp-weg" d="M830 212 V142" marker-end="url(#lp-pf)"/>
+  <circle class="lp-plakette lp-p" cx="830" cy="178" r="14"/>
+  <text class="lp-buchstabe" x="830" y="184">P</text>
+  <text class="lp-tat" x="852" y="176">protokollieren</text>
+  <text class="lp-wer" x="852" y="194">in der Akte</text>
+
+  <!-- A: Ausführen (Gerät): der Auftrag geht unter dem Handy hindurch -->
+  <path class="lp-weg" d="M155 300 V468 H900 V304" marker-end="url(#lp-pf)"/>
+  <circle class="lp-plakette lp-x" cx="900" cy="378" r="14"/>
+  <text class="lp-buchstabe" x="900" y="384">A</text>
+  <text class="lp-tat" x="922" y="376">ausführen</text>
+  <text class="lp-wer" x="922" y="394">genau einmal</text>
+  <text class="lp-wer lp-m" x="525" y="491">Auftrag, mit deinem Finger unterschrieben</text>
+
+  <!-- Wer macht was -->
+  <text class="lp-wer lp-m" x="155" y="530">A und G machst du</text>
+  <text class="lp-wer lp-m" x="525" y="530">Vor dem Finger ist nichts passiert.</text>
+  <text class="lp-wer lp-m" x="900" y="530">A und P macht das Gerät</text>
+</svg>

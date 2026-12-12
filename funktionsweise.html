@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Myrling</title>
+<meta name="description" content="Wie der Myrling Läufe per Finger möglich macht: myrbote schlägt vor, das Handy zeigt und beauftragt, der Myrling des Geräts prüft, führt aus und meldet das Ergebnis zurück.">
+<meta name="theme-color" content="#17122a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
+<style>
+/* VOICE   ruhig, genau, für Leute, die verstehen wollen, was da als root passiert
+   IDEA    Ablauf von oben nach unten: drei Orte als Spalten, ein Schritt je Zeile, die Finger-Linie trennt Antrag und Auftrag
+   PICTURE Ablaufdiagramm oben; das Handy mit dem Zettel, den der Finger unterschreibt, beim Abschnitt dazu
+   COLOUR  Farben der Pitch-Seite (Morgen im Hain hell, Nacht im Hain dunkel); root warm wie die Fenster, Finger grün
+   TYPE    dieselbe runde Systemschrift wie der Pitch, keine fremden Schriften
+   LAYOUT  Index links, auf breiten Schirmen mitlaufend (schmal oben als Kasten), Kopf, AGAP in vier farbigen Schritten (Farben wie im Pitch und im Bild) mit Überblicksbild, Grundsätze, MCP und UTCP, dann das Eingemachte: Diagramm, Ablauf in Schritten (Spalten wie im Überblick, Handy in der Mitte), Teile, Eingänge, Anfrage, myrbote, Beispiel Bank, Stand
+   Variablennamen wie in index.html, damit sich der Teil dort einsetzen lässt. */
+:root {
+  color-scheme: light;
+  --grund: #f7f4ee; --flaeche: #fffdf8; --tx: #2f2552; --tx2: #5b4d8f; --tx3: #3f7a4a;
+  --haus: #6a5a9c; --fenster: #ffcf73; --fenster-tx: #2f2552; --neon: #3f9a4a;
+  --panel-rand: rgba(106, 90, 156, .28); --linie: rgba(47, 37, 82, .62); --zone: rgba(106, 90, 156, .07);
+  --agap-a: #2a66c9; --agap-g: #2f7f3c; --agap-x: #a85f08; --agap-p: #9a3f92; --agap-tx: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --grund: #17122a; --flaeche: #211a3c; --tx: #f5f3ee; --tx2: #b8a8ee; --tx3: #7fbf7c;
+    --haus: #b8a8ee; --fenster: #ffc867; --fenster-tx: #17122a; --neon: #86f08a;
+    --panel-rand: rgba(184, 168, 238, .26); --linie: rgba(245, 243, 238, .6); --zone: rgba(184, 168, 238, .06);
+    --agap-a: #7fb0ff; --agap-g: #86f08a; --agap-x: #ffc867; --agap-p: #ec9be4; --agap-tx: #17122a;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --grund: #17122a; --flaeche: #211a3c; --tx: #f5f3ee; --tx2: #b8a8ee; --tx3: #7fbf7c;
+  --haus: #b8a8ee; --fenster: #ffc867; --fenster-tx: #17122a; --neon: #86f08a;
+  --panel-rand: rgba(184, 168, 238, .26); --linie: rgba(245, 243, 238, .6); --zone: rgba(184, 168, 238, .06);
+  --agap-a: #7fb0ff; --agap-g: #86f08a; --agap-x: #ffc867; --agap-p: #ec9be4; --agap-tx: #17122a;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 24px; }
+body { margin: 0; background: var(--grund); color: var(--tx); overflow-x: clip;
+  font: 16px/1.55 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.myrling { max-width: 1120px; margin: 0 auto; padding: clamp(24px, 4vw, 56px) max(4vw, 16px) 48px; }
+h1 { font-size: clamp(34px, 5vw, 50px); line-height: 1.05; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-size: 26px; line-height: 1.15; margin: 56px 0 14px; text-wrap: balance; }
+p, li { max-width: 70ch; }
+.lead { font-size: 19px; color: var(--tx2); margin: 0 0 28px; max-width: 62ch; }
+code { font: 14px ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap: anywhere;
+  background: var(--zone); border: 1px solid var(--panel-rand); border-radius: 5px; padding: 0 4px; }
+
+/* Rückweg zum Pitch */
+.zurueck-pitch { display: inline-block; margin: 0 0 18px; font-size: 14px; font-weight: 600; color: var(--tx2); text-decoration: none; }
+.zurueck-pitch:hover { text-decoration: underline; }
+
+/* AGAP: je Schritt eine Farbe, dieselbe wie im Bild und im Pitch */
+.agap-wort span { color: var(--agap); }
+.agap-1 { --agap: var(--agap-a); } .agap-2 { --agap: var(--agap-g); } .agap-3 { --agap: var(--agap-x); } .agap-4 { --agap: var(--agap-p); }
+.agap { list-style: none; padding: 0; margin: 18px 0 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 1000px; }
+@media (max-width: 700px) { .agap { grid-template-columns: 1fr; } }
+.agap li { max-width: none; background: var(--flaeche); border: 1px solid var(--panel-rand); border-left: 5px solid var(--agap); border-radius: 14px; padding: 14px 16px; font-size: 15px; }
+.agap h3 { display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 0; }
+.agap h3 i { font-style: normal; display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--agap); color: var(--agap-tx); }
+.agap .wer { margin: 2px 0 8px; font-size: 13px; font-weight: 700; color: var(--agap); }
+.agap p { margin: 6px 0 0; }
+.agap-kurz { max-width: 70ch; }
+
+/* Diagramm */
+figure { margin: 0; }
+.bild { overflow-x: auto; border: 1px solid var(--panel-rand); border-radius: 18px; background: var(--flaeche); }
+.bild svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--tx); }
+figcaption { font-size: 14px; color: var(--tx2); margin-top: 10px; max-width: 80ch; }
+.zone { fill: var(--zone); stroke: var(--panel-rand); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.ztitel { font-size: 15px; font-weight: 700; fill: currentColor; }
+.zsub { font-weight: 400; fill: var(--tx2); }
+.box { fill: var(--flaeche); stroke: var(--haus); stroke-width: 1.6; }
+.box.root { stroke: var(--fenster); stroke-width: 2.4; }
+.name { font-size: 14px; font-weight: 700; fill: currentColor; text-anchor: middle; }
+.was { font-size: 11.5px; fill: var(--tx2); text-anchor: middle; }
+.tag { fill: var(--fenster); }
+.tagtx { font-size: 10px; font-weight: 700; fill: var(--fenster-tx); text-anchor: middle; }
+.weg { fill: none; stroke: var(--linie); stroke-width: 1.6; }
+.weg.tls { stroke: var(--neon); stroke-width: 2.2; }
+.lbl { font-size: 11.5px; fill: currentColor; }
+.lbl.m { text-anchor: middle; }
+.lbl.e { text-anchor: end; }
+.lblgrund { fill: var(--flaeche); }
+.spitze { fill: var(--linie); }
+.spitze.tls { fill: var(--neon); }
+.handy { fill: var(--grund); stroke: var(--haus); stroke-width: 2; }
+.schirm { fill: var(--flaeche); stroke: var(--panel-rand); }
+.h1 { font-size: 12.5px; font-weight: 700; fill: currentColor; }
+.h2 { font-size: 11px; fill: currentColor; }
+.h3 { font-size: 10.5px; fill: var(--tx2); }
+.ok { font-size: 11px; font-weight: 700; fill: var(--tx3); }
+.fp { fill: none; stroke: var(--neon); stroke-width: 2; stroke-linecap: round; }
+.ring { fill: none; stroke: var(--neon); stroke-width: 2.4; opacity: .5; transform-origin: 460px 440px; animation: puls 2.6s ease-in-out infinite; }
+@keyframes puls { 0%, 100% { transform: scale(1); opacity: .5; } 50% { transform: scale(1.12); opacity: .12; } }
+@media (prefers-reduced-motion: reduce) { .ring { animation: none; } }
+
+.leben { stroke: var(--panel-rand); stroke-width: 1.5; stroke-dasharray: 3 5; }
+.leben.root { stroke: var(--fenster); opacity: .7; }
+.pille { fill: var(--flaeche); stroke: var(--haus); stroke-width: 1.2; }
+.pille.frei { stroke-dasharray: 4 3; }
+.pille.root { stroke: var(--fenster); stroke-width: 1.8; }
+.weg.zurueck { stroke-dasharray: 5 4; }
+.durch { fill: var(--neon); }
+.pfad { font: 10.5px ui-monospace, "SF Mono", Menlo, monospace; fill: var(--tx2); }
+.pfad.m { text-anchor: middle; }
+.code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; }
+.grenze { stroke: var(--neon); stroke-width: 2; stroke-dasharray: 9 6; }
+.fingergrund { fill: var(--flaeche); stroke: var(--neon); stroke-width: 2; }
+.fingertx { font-weight: 700; fill: var(--tx3); }
+.grenztx { fill: var(--tx2); font-style: italic; }
+.erklaer { fill: var(--flaeche); stroke: var(--haus); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.erklaer-titel { font-size: 12.5px; font-weight: 700; fill: currentColor; }
+.erklaer-tx { font-size: 12px; fill: var(--tx2); }
+.uebersicht { margin: 0 0 28px; }
+.uebersicht img { display: block; width: 100%; max-width: 1000px; height: auto; border: 1px solid var(--panel-rand); border-radius: 18px; }
+.handyzeile { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 32px; align-items: start; }
+.handybild svg { display: block; width: 100%; height: auto; color: var(--tx); }
+@media (max-width: 760px) { .handyzeile { grid-template-columns: 1fr; } .handybild { max-width: 250px; } }
+
+/* Ablauf */
+.schritte { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.schritte li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; max-width: 82ch; }
+.nr { font-size: 22px; line-height: 1.2; color: var(--haus); font-weight: 700; text-align: center; }
+.schritte b { display: block; }
+.hinweis { margin-top: 16px; padding: 12px 16px; border-left: 3px solid var(--haus); background: var(--zone); max-width: 82ch; }
+
+/* Teile */
+.teile { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.teil { background: var(--flaeche); border: 1px solid var(--panel-rand); border-radius: 14px; padding: 16px 18px; }
+.teil h3 { font-size: 17px; margin: 0 0 2px; }
+.teil .als { font-size: 13px; color: var(--tx2); margin: 0 0 8px; }
+.teil .als.root::before { content: "root"; font-weight: 700; font-size: 11px; color: var(--fenster-tx);
+  background: var(--fenster); border-radius: 4px; padding: 1px 5px; margin-right: 6px; }
+.teil p { margin: 6px 0 0; font-size: 15px; }
+
+/* Tabelle myrbote */
+table { border-collapse: collapse; width: 100%; max-width: 900px; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--panel-rand); }
+th { font-size: 14px; color: var(--tx2); font-weight: 600; }
+td:first-child { font-weight: 600; width: 34%; }
+.vergleich td:first-child { width: auto; }
+.wege td:first-child { width: 26%; }
+@media (max-width: 600px) {
+  table { font-size: 14px; }
+  .stack thead { display: none; }
+  .stack tr { display: grid; padding-block: 10px; border-bottom: 1px solid var(--panel-rand); }
+  .stack td { border: 0; padding: 3px 0; width: auto; }
+  .stack td + td::before { content: attr(data-l) ": "; color: var(--tx2); font-weight: 600; }
+}
+/* Index: breit links mitlaufend, schmal als Kasten über dem Text */
+.index { max-width: 1120px; margin: 16px max(4vw, 16px) 0; padding: 12px 16px; font-size: 14px;
+  border: 1px solid var(--panel-rand); border-radius: 14px; background: var(--flaeche); }
+.index-titel { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--tx2); }
+.index ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.index a { color: var(--tx2); text-decoration: none; }
+.index a:hover { color: var(--tx); text-decoration: underline; }
+.index a[aria-current="true"] { color: var(--tx); font-weight: 700; }
+@media (min-width: 1240px) {
+  body { display: grid; grid-template-columns: 200px minmax(0, 1120px); justify-content: center; column-gap: 8px; }
+  .index { position: sticky; top: 24px; align-self: start; margin: clamp(24px, 4vw, 56px) 0 0; max-height: calc(100vh - 48px);
+    overflow-y: auto; border: 0; background: none; padding: 4px 0 0; }
+  .index ol { display: grid; gap: 2px; }
+  .index a { display: block; padding: 4px 10px; border-left: 3px solid var(--panel-rand); }
+  .index a[aria-current="true"] { border-left-color: var(--neon); }
+}
+
+.stand { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--panel-rand); font-size: 14px; color: var(--tx2); }
+.stand p { max-width: 90ch; }
+</style>
+</head>
+<body>
+<nav class="index" aria-label="Inhalt">
+  <p class="index-titel">Inhalt</p>
+  <ol>
+    <li><a href="#anfang">root per Finger</a></li>
+    <li><a href="#agap">Ein Lauf ist AGAP</a></li>
+    <li><a href="#grundsaetze">Grundsätze</a></li>
+    <li><a href="#mcp-utcp">Und MCP, UTCP?</a></li>
+    <li><a href="#ablauf">Der Ablauf im Bild</a></li>
+    <li><a href="#schritte">Schritt für Schritt</a></li>
+    <li><a href="#teile">Die Teile</a></li>
+    <li><a href="#erreichen">Wie man ihn erreicht</a></li>
+    <li><a href="#handy">Was das Handy zeigt</a></li>
+    <li><a href="#myrbote">myrbote</a></li>
+    <li><a href="#beispiel-bank">Beispiel: Rechnung zur Bank</a></li>
+    <li><a href="#stand">Stand</a></li>
+  </ol>
+</nav>
+<main class="myrling">
+
+<a class="zurueck-pitch" href="./">← MyrSpace, der Überblick</a>
+<h1 id="anfang">Der Myrling: root per Finger</h1>
+<p class="lead">Was ein Agent auf einem Gerät als root ausführen will, landet erst als Antrag im Briefkasten. Dein
+Handy holt ihn ab und zeigt Skript, Anlass und wer es will. Erst dein Finger macht daraus einen Auftrag. Das Gerät
+führt genau das aus, was du gesehen hast oder hättest sehen können, und schickt das Ergebnis an den Agenten zurück.</p>
+
+<h2 id="agap">Ein Lauf ist <span class="agap-wort"><span class="agap-1">A</span><span class="agap-2">G</span><span class="agap-3">A</span><span class="agap-4">P</span></span></h2>
+<p class="agap-kurz">Jede Änderung an einem Gerät, ob ein Agent sie vorschlägt oder du selbst, geht durch dieselben vier
+Schritte: <b>A</b>nschauen, <b>G</b>enehmigen, <b>A</b>usführen, <b>P</b>rotokollieren. Die ersten beiden machst du,
+die letzten beiden das Gerät. Dazwischen liegt dein Finger: Davor gibt es nur einen Antrag, und ein Antrag führt
+nichts aus. Erst danach gibt es einen Auftrag.</p>
+<ol class="agap">
+  <li class="agap-1"><h3><i>A</i>Anschauen</h3><p class="wer">du, am Handy, wenn du willst vorher am Rechner</p>
+    <p>Ein Agent meldet einen Lauf an: Skript, Begleitdateien, Argumente, Zielgerät, Agent und Anlass. myrbote rechnet
+    daraus den Lauf-Hash und legt den Antrag in den Eingang des Myrlings auf deinem Rechner. Dein Handy holt ihn ab und
+    zeigt Skript, Anlass und wer fragt, auch den Unterschied zur Fassung, die zuletzt auf dem Gerät lief. Hast du ihn
+    vorher in merge-train gelesen, steht am Handy „am Rechner gesehen“.</p></li>
+  <li class="agap-2"><h3><i>G</i>Genehmigen</h3><p class="wer">du, mit dem Finger</p>
+    <p>Der Finger gibt das Myrsiegel im Schlüsselspeicher des Handys frei. Es unterschreibt einen Auftrag über genau
+    diesen Antrag: SHA-256 der Antrag-Bytes, Lauf-Hash, Zielgerät und wie lange er gilt. Ändert sich ein Byte, passt der
+    Auftrag nicht mehr. Sagst du nein oder antwortest nicht, läuft nichts.</p></li>
+  <li class="agap-3"><h3><i>A</i>Ausführen</h3><p class="wer">das Gerät, als root</p>
+    <p>Der Myrling des Geräts prüft selbst und fragt dabei niemanden: Kette bis zur Wurzel des Space, Sperrbriefe,
+    sudo-Vollmacht der Person, Frist, und ob der Antrag schon verbraucht ist. Dann führt <code>myrling-lauf</code> in einem
+    eigenen systemd-Dienst mit leerer Umgebung genau die Bytes aus dem Antrag aus, höchstens einmal. Bricht ein Lauf ab,
+    wird er nie wiederholt, sondern als unterbrochen gemeldet.</p></li>
+  <li class="agap-4"><h3><i>P</i>Protokollieren</h3><p class="wer">das Gerät, in der Akte</p>
+    <p>Bevor etwas läuft, vermerkt der Helfer den Lauf in der Akte, einem Git-Repo auf dem Gerät: Antrag, Auftrag, die
+    Briefe der Kette und den Anlass. Danach kommen das unterschriebene Ergebnis und die ganze Ausgabe dazu. Das Ergebnis
+    geht unterschrieben an den Agenten zurück.</p></li>
+</ol>
+
+<figure class="uebersicht">
+  <img src="lauf-per-handy.svg" alt="Ein Lauf per Handy in der Übersicht: Die KI legt vor, das Handy zeigt, der Finger genehmigt, das Gerät führt genau einmal aus und vermerkt es in der Akte." width="1000" height="530">
+  <figcaption>Ein Lauf per Handy im Überblick, mit den Farben der vier Schritte: Anschauen und Genehmigen machst du, Ausführen und Protokollieren das Gerät. Das genaue Zusammenspiel zeigt das Diagramm weiter unten.</figcaption>
+</figure>
+
+<h2 id="grundsaetze">Grundsätze</h2>
+<ul>
+  <li><b>Sichtbar, nicht Pflicht.</b> Entscheidend ist, dass jeder Lauf jederzeit anschaubar ist, vorher am Handy und
+    in merge-train, nachher in der Akte. Ob du hinschaust, entscheidest du.</li>
+  <li><b>Gezeigt ist ausgeführt.</b> Was das Handy zeigt, und was läuft, sind dieselben Bytes.</li>
+  <li><b>Beantragen darf jeder, beauftragen nur dein Finger.</b> Der Briefkasten nimmt Anträge an, ausgeführt wird
+    nur ein Auftrag vom Handy.</li>
+  <li><b>Jeder Lauf einzeln.</b> Kein „5 Minuten ohne Nachfrage“.</li>
+  <li><b>Im Zweifel nein.</b> Jeder Fehler auf dem Weg (kein Helfer, kaputte Nachricht, Zeit um) heißt: nichts läuft.</li>
+  <li><b>Dein Rechner ist nicht der Feind.</b> Ob du ein Skript am Rechner gesehen hast und welcher Agent fragt,
+    meldet der Rechner, und das Handy zeigt es als Angabe. Gegen Fremde im Netz schützen Myrtag und Unterschriften,
+    gegen ein untergeschobenes Skript das, was das Handy zeigt.</li>
+</ul>
+
+<h2 id="mcp-utcp">Und MCP, UTCP?</h2>
+<p>Agenten kommen heute meist über eines von zwei offenen Protokollen an Werkzeuge. Beim <b>Model Context Protocol
+(MCP)</b> steht vor jedem Dienst ein eigener Server, den der Agent fragt. Beim <b>Universal Tool Calling Protocol
+(UTCP)</b> beschreibt jedes Werkzeug in einem Manual, wie man es aufruft, und der Agent ruft es danach direkt auf.
+Beide regeln, wie ein Agent Werkzeuge findet und aufruft. Wer was darf und was danach nachzulesen ist, überlassen sie
+anderen.</p>
+<table class="stack vergleich">
+  <thead><tr><th></th><th>Wer hält die Schlüssel?</th><th>Wer entscheidet über einen Aufruf?</th><th>Was ist danach nachweisbar?</th></tr></thead>
+  <tbody>
+    <tr><td>UTCP</td><td data-l="Schlüssel">der Agent selbst, als API-Keys in seiner Umgebung</td><td data-l="Entscheidet">der Dienst am anderen Ende, sonst niemand</td><td data-l="Nachweis">was der Dienst protokolliert</td></tr>
+    <tr><td>MCP</td><td data-l="Schlüssel">der MCP-Server, ein Token je Dienst</td><td data-l="Entscheidet">der Harness (etwa die Rückfrage in Claude Code) und der Server</td><td data-l="Nachweis">was Harness oder Server protokollieren</td></tr>
+    <tr><td>MyrSpace</td><td data-l="Schlüssel">niemand auf der Seite des Agenten, den Schlüssel des Geräts hält der Helfer</td><td data-l="Entscheidet">der Myrling des Geräts, bei root dein Finger am Handy</td><td data-l="Nachweis">die Akte des Geräts, mit den Bytes jedes Laufs</td></tr>
+  </tbody>
+</table>
+<p><b>Ergänzen statt ersetzen.</b> MyrSpace kann <em>unter</em> diesen Protokollen liegen. Vorgeschlagen ist ein dünner
+Übersetzer <code>myr-mcp</code>, den ein Harness wie jeden MCP-Server startet. Er zeigt die Funktionen der Myrten als
+Tools und reicht jeden Aufruf an den Myrling weiter. Braucht eine Funktion deinen Finger, antwortet er „wartet auf
+Finger“, und entschieden wird am Handy, nicht im Chat des Agenten. Ein UTCP-Manual ginge genauso, wenn es auf den
+Myrling zeigt statt auf die Dienste selbst. Das lohnt sich erst, wenn ein Harness, den du benutzt, UTCP spricht.</p>
+<p><b>Zwei Arten „dezentral“.</b> UTCP ist dezentral, weil kein Server dazwischen steht. Dafür sammeln sich alle
+Schlüssel beim Agenten. MyrSpace ist dezentral, weil keine zentrale Stelle Rechte vergibt: Jedes Gerät prüft selbst,
+auch ohne Netz, und der Schlüssel zum Bestätigen liegt bei dir.</p>
+
+<h2 id="ablauf">Der Ablauf im Bild</h2>
+<p>Ab hier geht es ins Einzelne: welche Teile ein Lauf berührt, über welche Wege, und was jedes Teil prüft.</p>
+
+<figure>
+  <div class="bild">
+  <svg viewBox="0 0 1000 1010" role="img" aria-label="Ablauf eines Laufs von oben nach unten in drei Bereichen wie im Überblick: links dein Rechner mit myrbote und Myrling, in der Mitte dein Handy, rechts das Gerät mit Helfer und myrling-lauf, an jedem Pfeil der Übertragungsweg. myrbote legt den Antrag als Datei in den Eingang. Das Handy holt ihn per GET /briefkasten über TLS, zeigt ihn und lässt ihn per POST /vorpruefung vorprüfen; der Myrling des Rechners reicht das am Handy vorbei ans Gerät durch, denn das Handy spricht nur mit dem Rechner, der den Antrag stellt, und der ist sicher an, weil dort der Agent wartet. Ist das Gerät aus, fällt die Vorprüfung aus; erlauben geht trotzdem, der Rechner stellt später zu, und das Gerät prüft dann alles selbst. Erst der Finger macht aus dem Antrag einen Auftrag: POST /auftrag, dann POST /zustellung ans Gerät, wieder über den Myrling des Rechners. Der Helfer prüft, vermerkt im Git-Repo der Akte und legt den Lauf in einen Ordner, den eine path-Unit startet. myrling-lauf meldet über freigabe.sock. Der Myrling des Rechners holt das unterschriebene Ergebnis per GET /ergebnis und legt es in den Eingang, wo myrbote es liest.">
+    <defs>
+      <marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="spitze"/></marker>
+      <marker id="pfg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="spitze tls"/></marker>
+    </defs>
+
+    <!-- Orte: wie im Überblick Rechner, Handy, Gerät -->
+    <rect class="zone" x="10" y="10" width="390" height="990" rx="16"/>
+    <rect class="zone" x="410" y="10" width="180" height="990" rx="16"/>
+    <rect class="zone" x="600" y="10" width="390" height="990" rx="16"/>
+    <text class="ztitel" x="26" y="34">Dein Rechner <tspan class="zsub">· als du</tspan></text>
+    <text class="ztitel" x="426" y="34">Dein Handy</text>
+    <text class="ztitel" x="616" y="34">Das Gerät <tspan class="zsub">· z. B. der NAS</tspan></text>
+
+    <!-- Spaltenköpfe und Lebenslinien -->
+    <line class="leben" x1="110" y1="104" x2="110" y2="990"/>
+    <line class="leben" x1="300" y1="104" x2="300" y2="990"/>
+    <line class="leben" x1="500" y1="104" x2="500" y2="990"/>
+    <line class="leben root" x1="700" y1="104" x2="700" y2="990"/>
+    <line class="leben root" x1="890" y1="104" x2="890" y2="990"/>
+    <rect class="box" x="28" y="50" width="164" height="54" rx="10"/>
+    <text class="name" x="110" y="73">myrbote</text>
+    <text class="was" x="110" y="92">mit dem Agenten</text>
+    <rect class="box" x="218" y="50" width="164" height="54" rx="10"/>
+    <text class="name" x="300" y="73">Myrling</text>
+    <text class="was" x="300" y="92">myrling-netz, ohne Rechte</text>
+    <rect class="box" x="425" y="50" width="150" height="54" rx="10"/>
+    <text class="name" x="500" y="73">App</text>
+    <text class="was" x="500" y="92">zeigt, Finger</text>
+    <rect class="box root" x="618" y="50" width="164" height="54" rx="10"/>
+    <text class="name" x="700" y="73">myrling-helfer</text>
+    <text class="was" x="700" y="92">Schlüssel, Akte</text>
+    <rect class="tag" x="746" y="42" width="34" height="16" rx="4"/><text class="tagtx" x="763" y="54">root</text>
+    <rect class="box root" x="808" y="50" width="164" height="54" rx="10"/>
+    <text class="name" x="890" y="73">myrling-lauf</text>
+    <text class="was" x="890" y="92">führt aus</text>
+    <rect class="tag" x="936" y="42" width="34" height="16" rx="4"/><text class="tagtx" x="953" y="54">root</text>
+
+    <!-- vor dem Finger: nur ein Antrag -->
+    <rect class="pille" x="22" y="127" width="176" height="26" rx="13"/>
+    <text class="lbl m" x="110" y="144"><tspan class="code">myrbote anmelden</tspan></text>
+    <rect class="pille frei" x="17" y="171" width="186" height="26" rx="13"/>
+    <text class="lbl m" x="110" y="188">① merge-train: <tspan class="code">gesehen</tspan></text>
+    <rect class="lblgrund" x="145" y="218" width="120" height="16" rx="3"/>
+    <text class="lbl m" x="205" y="230">② Antrag als Datei</text>
+    <path class="weg" d="M110 236 H296" marker-end="url(#pf)"/>
+    <rect class="lblgrund" x="117" y="240" width="176" height="15" rx="3"/>
+    <text class="pfad m" x="205" y="251">/var/spool/myrling/eingang/</text>
+    <rect class="pille" x="212" y="273" width="176" height="26" rx="13"/>
+    <text class="lbl m" x="300" y="290">Eingangsstempel: wer</text>
+    <rect class="lblgrund" x="365" y="316" width="70" height="16" rx="3"/>
+    <text class="lbl m" x="400" y="328">③ abholen</text>
+    <path class="weg tls" d="M300 334 H496" marker-end="url(#pfg)"/>
+    <rect class="lblgrund" x="345" y="338" width="110" height="15" rx="3"/>
+    <text class="pfad m" x="400" y="349">GET /briefkasten</text>
+    <rect class="pille" x="425" y="363" width="150" height="26" rx="13"/>
+    <text class="lbl m" x="500" y="380">zeigt, rechnet nach</text>
+    <!-- ④ zum Myrling des Rechners, der reicht am Handy vorbei zum Gerät durch -->
+    <rect class="lblgrund" x="354" y="406" width="92" height="16" rx="3"/>
+    <text class="lbl m" x="400" y="418">④ Vorprüfung</text>
+    <path class="weg tls" d="M500 424 H300 V470 H696" marker-end="url(#pfg)"/>
+    <circle class="durch" cx="300" cy="447" r="4"/>
+    <rect class="lblgrund" x="342" y="428" width="116" height="15" rx="3"/>
+    <text class="pfad m" x="400" y="439">POST /vorpruefung</text>
+    <rect class="lblgrund" x="555" y="452" width="90" height="16" rx="3"/>
+    <text class="lbl m" x="600" y="464">durchgereicht</text>
+    <rect class="lblgrund" x="507" y="474" width="186" height="15" rx="3"/>
+    <text class="pfad m" x="600" y="485">POST /vorpruefung → netz.sock</text>
+    <rect class="lblgrund" x="535" y="502" width="130" height="16" rx="3"/>
+    <text class="lbl m" x="600" y="514">passt, zuletzt lief …</text>
+    <!-- Erklär-Box: warum der Haken über den Rechner -->
+    <rect class="erklaer" x="20" y="404" width="268" height="116" rx="10"/>
+    <text class="erklaer-titel" x="32" y="424">Warum der Haken über den Rechner?</text>
+    <text class="erklaer-tx" x="32" y="443">Das Handy spricht nur mit dem</text>
+    <text class="erklaer-tx" x="32" y="459">Rechner, der den Antrag stellt, nie</text>
+    <text class="erklaer-tx" x="32" y="475">mit dem Gerät. Der ist sicher an, denn</text>
+    <text class="erklaer-tx" x="32" y="491">dort wartet der Agent. Er reicht weiter</text>
+    <text class="erklaer-tx" x="32" y="507">und stellt zu, sobald das Gerät wach ist.</text>
+    <path class="weg tls zurueck" d="M700 520 H300 V548 H496" marker-end="url(#pfg)"/>
+    <circle class="durch" cx="300" cy="534" r="4"/>
+
+    <!-- der Finger: aus dem Antrag wird ein Auftrag -->
+    <line class="grenze" x1="20" y1="600" x2="980" y2="600"/>
+    <circle class="fingergrund" cx="500" cy="600" r="27"/>
+    <g class="fp" transform="translate(40 150)">
+      <path d="M444 452 a16 16 0 0 1 32 -8"/>
+      <path d="M449 456 a11 11 0 0 1 22 -6 v8"/>
+      <path d="M455 460 a5 5 0 0 1 10 -2 v10"/>
+      <path d="M440 440 a20 20 0 0 1 38 -6"/>
+    </g>
+    <rect class="lblgrund" x="534" y="582" width="282" height="18" rx="3"/>
+    <text class="lbl fingertx" x="538" y="595">dein Finger: aus dem Antrag wird ein Auftrag</text>
+    <text class="lbl grenztx" x="20" y="590">bis hier nur ein Antrag</text>
+    <text class="lbl grenztx" x="20" y="620">ab hier ein Auftrag</text>
+
+    <!-- nach dem Finger: ⑤ wieder über den Myrling des Rechners -->
+    <!-- Erklär-Box: Gerät aus -->
+    <rect class="erklaer" x="20" y="634" width="268" height="116" rx="10"/>
+    <text class="erklaer-titel" x="32" y="654">Gerät aus?</text>
+    <text class="erklaer-tx" x="32" y="673">Dann fällt die Vorprüfung aus, das</text>
+    <text class="erklaer-tx" x="32" y="689">Handy zeigt „Ziel nicht erreichbar“.</text>
+    <text class="erklaer-tx" x="32" y="705">Erlauben geht trotzdem: Der Rechner</text>
+    <text class="erklaer-tx" x="32" y="721">stellt zu, sobald das Gerät an ist,</text>
+    <text class="erklaer-tx" x="32" y="737">und dort wird alles geprüft.</text>
+    <rect class="lblgrund" x="365" y="644" width="70" height="16" rx="3"/>
+    <text class="lbl m" x="400" y="656">⑤ Auftrag</text>
+    <path class="weg tls" d="M500 662 H300 V706 H696" marker-end="url(#pfg)"/>
+    <circle class="durch" cx="300" cy="684" r="4"/>
+    <rect class="lblgrund" x="354" y="666" width="92" height="15" rx="3"/>
+    <text class="pfad m" x="400" y="677">POST /auftrag</text>
+    <rect class="lblgrund" x="516" y="688" width="168" height="16" rx="3"/>
+    <text class="lbl m" x="600" y="700">zustellen, sobald erreichbar</text>
+    <rect class="lblgrund" x="507" y="710" width="186" height="15" rx="3"/>
+    <text class="pfad m" x="600" y="721">POST /zustellung → netz.sock</text>
+    <rect class="pille root" x="608" y="745" width="184" height="26" rx="13"/>
+    <text class="lbl m" x="700" y="762">⑥ prüft, Vermerk in der Akte</text>
+    <text class="pfad m" x="700" y="786">Git: /var/lib/myrling/lauf</text>
+    <rect class="lblgrund" x="707" y="812" width="176" height="16" rx="3"/>
+    <text class="lbl m" x="795" y="824">⑦ ablegen, path-Unit startet</text>
+    <path class="weg" d="M700 830 H886" marker-end="url(#pf)"/>
+    <rect class="lblgrund" x="710" y="834" width="170" height="15" rx="3"/>
+    <text class="pfad m" x="795" y="845">/var/lib/myrling/laeufe/…/</text>
+    <rect class="pille root" x="810" y="859" width="160" height="26" rx="13"/>
+    <text class="lbl m" x="890" y="876">führt genau das aus</text>
+    <rect class="lblgrund" x="737" y="900" width="116" height="16" rx="3"/>
+    <text class="lbl m" x="795" y="912">Ausgabe, Exit-Code</text>
+    <path class="weg zurueck" d="M890 918 H704" marker-end="url(#pf)"/>
+    <rect class="lblgrund" x="727" y="922" width="136" height="15" rx="3"/>
+    <text class="pfad m" x="795" y="933">freigabe.sock, Art R</text>
+    <!-- ⑧ der Rechner holt das Ergebnis, am Handy vorbei -->
+    <rect class="lblgrund" x="517" y="944" width="166" height="16" rx="3"/>
+    <text class="lbl m" x="600" y="956">⑧ Ergebnis, unterschrieben</text>
+    <path class="weg tls" d="M700 962 H304" marker-end="url(#pfg)"/>
+    <rect class="lblgrund" x="507" y="966" width="186" height="15" rx="3"/>
+    <text class="pfad m" x="600" y="977">GET /ergebnis/… (Rechner holt)</text>
+    <rect class="lblgrund" x="157" y="944" width="96" height="16" rx="3"/>
+    <text class="lbl m" x="205" y="956">in den Eingang</text>
+    <path class="weg" d="M300 962 H114" marker-end="url(#pf)"/>
+    <rect class="lblgrund" x="123" y="966" width="164" height="15" rx="3"/>
+    <text class="pfad m" x="205" y="977">&lt;id&gt;.antwort, .ausgabe</text>
+  </svg>
+  </div>
+  <figcaption>Ein Lauf vom Rechner aufs Gerät, von oben nach unten. Jede Spalte ist ein Teil, jeder Pfeil zeigt, wohin
+  etwas geht, gestrichelt sind Antworten. Über dem Pfeil steht der Schritt, darunter der Weg. Grün ist HTTP über TLS 1.3,
+  beide Seiten mit Myrtag, eine Anfrage je Verbindung; gelb ist, was als root läuft. Das Handy spricht nur mit dem
+  Myrling des Rechners, der den Antrag stellt. Der ist sicher an, denn dort wartet der Agent. Er reicht durch (Punkt) und ist dabei selbst der TLS-Client. Das Gerät baut keine Verbindung
+  auf, darum holt der Rechner das Ergebnis ab. Auf dem Gerät nimmt sein Netz-Teil an und gibt über <code>netz.sock</code>
+  an den Helfer. Ist das Ziel dein Rechner selbst, gehen ④, ⑤ und ⑧ gleich über <code>netz.sock</code>. Über der grünen
+  Linie gibt es nur einen Antrag, erst dein Finger macht daraus einen Auftrag. Die Spalten stehen wie im Überblick:
+  Rechner, Handy, Gerät; was vom Handy zum Gerät geht, reicht der Rechner am Handy vorbei. Die Nummern passen zu den
+  Schritten unten.</figcaption>
+</figure>
+
+<h2 id="schritte">Ein Lauf, Schritt für Schritt</h2>
+<ol class="schritte">
+  <li><span class="nr">·</span><div><b>Skript schreiben und anmelden.</b> Der Agent (oder du) schreibt Skript und
+    Begleitdateien in seinem Repo und meldet den Lauf an: <code>myrbote anmelden &lt;gerät&gt; &lt;skript&gt;</code>.
+    myrbote liest die Kopfzeilen (<code># version:</code>, <code># dateien:</code>, <code># braucht:</code>), sucht die
+    Begleitdateien zusammen und rechnet den Lauf-Hash.</div></li>
+  <li><span class="nr">①</span><div><b>Ansehen, wenn du willst.</b> merge-train zeigt Skript und Begleitdateien, ganz oder als
+    Unterschied zur zuletzt gesehenen Fassung, und meldet „gesehen“ mit den SHA-256 der gezeigten Bytes. Das ist keine
+    Bedingung: Ein Lauf darf auch ungesehen starten, am Handy steht dann deutlich „nicht am Rechner gesehen“. Hast du
+    ihn angesehen, kannst du ihn in merge-train per Knopf stellen, statt <code>myrbote lauf</code> zu tippen. Dann
+    steht am Handy kein Agent, denn gestellt hast du ihn.</div></li>
+  <li><span class="nr">②</span><div><b>Antrag stellen.</b> myrbote wirft den Antrag in den Eingang des Myrlings auf deinem
+    Rechner: Skript, Begleitdateien, Argumente, Zielgerät, Sichtung, Agent und Anlass. Der Eingang ist ein Ordner, in
+    den nur zugeordnete Nutzer schreiben dürfen. Die Datei gehört dem, der sie hineinlegt, so weiß der Myrling vom
+    Kernel, wer den Antrag stellt. Das schreibt er als <b>Eingangsstempel</b> dazu, mit der Person, für die ein Agent
+    handelt, ob das geprüft ist, und der Zeit. myrbote braucht weder ssh noch sudo noch einen Schlüssel. Was im
+    Briefkasten liegt, ist nur ein Antrag. Dann wartet myrbote.</div></li>
+  <li><span class="nr">③</span><div><b>Abholen und zeigen.</b> Das Handy holt den Antrag über TLS beim Myrling deines
+    Rechners ab, rechnet den Lauf-Hash aus den Bytes selbst nach und zeigt alles: Kurzansicht mit den Hinweisen zuerst,
+    darunter der volle Inhalt. Später meldet sich der Briefkasten per Push.</div></li>
+  <li><span class="nr">④</span><div><b>Vorprüfung.</b> Bevor das Handy dich fragt, lässt es den Antrag vorprüfen. Der
+    Myrling deines Rechners reicht die Frage an den Myrling des Zielgeräts durch. Der prüft gegen sein Laufbuch, was vor
+    dem Finger stimmen muss (<code>braucht</code>, neue Version für neuen Inhalt), und nennt die zuletzt gelaufene
+    Fassung. So zeigt das Handy den Unterschied zum letzten Lauf. Ist das Gerät gerade nicht erreichbar, zeigt das
+    Handy das ganze Skript, und geprüft wird beim Zustellen. Scheitert die Prüfung, kannst du nur ablehnen.</div></li>
+  <li><span class="nr">⑤</span><div><b>Finger, Auftrag.</b> Dein Finger unterschreibt einen Auftrag: der SHA-256 genau
+    dieses Antrags samt Eingangsstempel (er deckt jedes Byte), der Lauf-Hash, das Zielgerät, die Fassung, gegen die du
+    den Unterschied gesehen hast, und wie lange er gilt (höchstens 24 Stunden). Gültig ist er nur mit dem Myrsiegel,
+    dem deine Vollmacht root-Rechte gibt. Das Handy gibt ihn beim Myrling deines Rechners ab, und der stellt ihn dem
+    Gerät zu, sobald es erreichbar ist, auch später.</div></li>
+  <li><span class="nr">⑥</span><div><b>Prüfen und vermerken.</b> Der Helfer des Geräts prüft den Auftrag wie jede
+    Erlaubnis (Siegel des Handys, Frischestempel, Vollmacht, Gültigkeit) und rechnet den Lauf-Hash nach. Jeder Antrag
+    läuft höchstens einmal, das Gerät merkt sich, welche schon verbraucht sind. Hat sich das Gerät seit deiner
+    Anzeige verändert, läuft nichts, und du bekommst den Grund. Sonst schreibt er den Vermerk samt Auftrag in die
+    Akte. Erst danach läuft etwas.</div></li>
+  <li><span class="nr">⑦</span><div><b>Genau das Erlaubte ausführen.</b> Der Helfer legt Antrag und Auftrag in einen
+    Ordner, der nur root gehört, und systemd startet daraufhin <code>myrling-lauf</code> als eigenen Dienst. Der prüft
+    den Auftrag noch einmal selbst, schreibt Skript und Begleitdateien <em>aus dem Antrag</em> in einen neuen
+    root-Ordner, prüft die SHA-256 und führt aus. Ausgabe und Exit-Code gehen an den Helfer.</div></li>
+  <li><span class="nr">⑧</span><div><b>Ergebnis zurück.</b> Der Helfer unterschreibt einen Ergebnis-Brief (Exit-Code,
+    Lauf-Hash, Anfang und Ende der Ausgabe, Prüfsumme der ganzen) mit dem Schlüssel des Geräts. Läuft der Lauf auf
+    deinem Rechner selbst, liegt er gleich im Eingang. Bei einem anderen Gerät bekommt ihn der Myrling deines Rechners
+    über die Verbindung, mit der er zugestellt hat, die Ausgabe schon während des Laufs. myrbote prüft die
+    Unterschrift und gibt Ausgabe und Exit-Code an den Agenten.</div></li>
+</ol>
+<p class="hinweis">Abgelehnt, keine Antwort in 24 Stunden oder Strg+C bei myrbote vor deinem Finger: Der Antrag
+wird zurückgezogen, nichts läuft. Ohne Finger wird aus einem Antrag nie ein Auftrag. Nach dem Finger hält Strg+C
+den Lauf nicht mehr an, denn ein halber Lauf ist schlimmer als ein ganzer. Ein Agent kann nur so lange warten, wie
+sein Werkzeug erlaubt (bei Claude Code 10 Minuten). myrbote endet dann mit „wartet noch“, und
+<code>myrbote warte</code> wartet weiter. Bis dahin hält der Myrling deines Rechners das Ergebnis bereit.</p>
+
+<h2 id="teile">Die Teile</h2>
+<p>Jedes Teil hat nur die Rechte, die es braucht. Ein Fehler in einem Teil öffnet nicht gleich alles.</p>
+<div class="teile">
+  <div class="teil"><h3>myrling-netz</h3><p class="als">Nutzer myrling, ohne Rechte</p>
+    <p>Die ganze Netz-API: Briefkasten, Vorprüfung, Auftrag, Zustellung, Ergebnis-Brief. Nimmt die Verbindungen aus dem
+    LAN an, das trifft ein Angreifer zuerst. Der Briefkasten liegt ganz hier, denn was darin liegt, ist nur ein Antrag. Alles
+    andere reicht er an den Helfer weiter. Dasselbe Muster hat OpenSSH: Der Teil vor der Anmeldung läuft ohne Rechte.</p></div>
+  <div class="teil"><h3>myrling-helfer</h3><p class="als root">Dienst, ohne Netz</p>
+    <p>Hält den Schlüssel des Geräts, vergibt Einmalzahlen für sudo, prüft Aufträge, schreibt die Akte und unterschreibt
+    Ergebnisse. Spricht nur über Unix-Sockets, nie mit dem Netz. Einen Auftrag fälschen kann der Netz-Teil nicht, jede
+    Unterschrift prüft der Helfer selbst.</p></div>
+  <div class="teil"><h3>myrling-lauf</h3><p class="als root">eigener systemd-Dienst, nach dem Finger</p>
+    <p>Führt einen Lauf aus, und nur den, der im geprüften Auftrag steht. Läuft getrennt vom Helfer und prüft den
+    Auftrag selbst nach. Grenzen: nur die Bytes aus dem Antrag, saubere Umgebung ohne Terminal, ein Lauf nach dem
+    anderen, kein Abbruch nach dem Start.</p></div>
+  <div class="teil"><h3>Freigabe-Modul</h3><p class="als root">in sudo, C</p>
+    <p>Für dich am Terminal des Geräts: <code>sudo</code> fragt über das Modul den Helfer, das Handy zeigt den Befehl,
+    dein Finger entscheidet. Winzig (rund 300 Zeilen), reicht nur weiter und sagt bei jedem Fehler „nein“. Bei einem
+    Lauf ist es nicht beteiligt.</p></div>
+</div>
+<p><b>Warum führt der Helfer nicht selbst aus?</b> Der Helfer hält den Schlüssel. Liefe ein Skript in seinem Prozess,
+käme es an den Schlüssel heran. Darum führt <code>myrling-lauf</code> aus, als eigener Dienst. Der Helfer bleibt
+klein und gehärtet und darf systemd nicht steuern, denn wer beliebige Dienste starten kann, ist root. Er legt nur
+einen Auftrag ab, den dein Finger unterschrieben hat. <code>myrling-lauf</code> prüft diese Unterschrift selbst noch
+einmal, so führt auch ein übernommener Helfer nichts ohne deinen Finger aus.</p>
+<p><b>Warum kein ssh und kein sudo mehr?</b> Mit ssh und sudo gab es drei Schranken an drei Orten: ssh (wer fragen
+darf), sudoers (welcher Befehl) und den Finger (ob er läuft). Jetzt gibt es eine: den Auftrag vom Handy. Der Rechner
+braucht keinen Zugang zum Gerät. Er bringt den Auftrag hin, unterschreiben kann ihn nur dein Finger.</p>
+
+<h2 id="erreichen">Wie man den Myrling erreicht</h2>
+<p>Der Ordner ist nur einer von mehreren Eingängen. Jeder hat seinen Grund, und bei allen weiß der Myrling sicher, wer
+fragt, ohne sich auf eine Angabe des Absenders zu verlassen.</p>
+<table class="stack wege">
+  <thead><tr><th>Wer</th><th>Weg</th><th>Woher der Myrling den Absender kennt</th><th>Stand</th></tr></thead>
+  <tbody>
+    <tr><td>myrbote, also Agenten und du am Rechner</td><td data-l="Weg">Ordner <code>/var/spool/myrling/eingang/</code></td><td data-l="Absender">Besitzer der Datei, den setzt der Kernel</td><td data-l="Stand">gebaut</td></tr>
+    <tr><td>sudo am Terminal</td><td data-l="Weg">Freigabe-Modul in sudo, dann <code>freigabe.sock</code> (nur root)</td><td data-l="Absender">sudo reicht Nutzer und Befehl durch</td><td data-l="Stand">gebaut</td></tr>
+    <tr><td>Handy</td><td data-l="Weg">HTTP über TLS (<code>/briefkasten</code>, <code>/auftrag</code> …)</td><td data-l="Absender">Myrtag im TLS</td><td data-l="Stand">gebaut</td></tr>
+    <tr><td>anderer Myrling, vom Rechner zum Gerät</td><td data-l="Weg">HTTP über TLS (<code>/zustellung</code>, <code>/ergebnis</code> …)</td><td data-l="Absender">Myrtag des anderen Geräts</td><td data-l="Stand">festgelegt, in Arbeit</td></tr>
+    <tr><td>Werkzeug-Aufrufe von Agenten, etwa über <code>myr-mcp</code></td><td data-l="Weg">ein Unix-Socket je Nutzer unter <code>/run/myrling/nutzer/</code></td><td data-l="Absender">der Kernel am Socket</td><td data-l="Stand">entschieden, nicht gebaut</td></tr>
+  </tbody>
+</table>
+<p><b>Warum ein Ordner für Anträge?</b> Am Ordner sagt der Kernel, wem die Datei gehört, und das ohne unsicheren Code
+oder eine fremde Bibliothek, die ein Unix-Socket in Rust heute bräuchte. Zurückziehen heißt die eigene Datei löschen
+(Strg+C bei myrbote), ein Antrag darf bis zu 24 Stunden liegen und übersteht einen Neustart. Für schnelle Aufrufe ohne
+Finger, wie bei MCP, passt der Ordner schlecht. Dafür kommt der Socket je Nutzer. Innen sprechen Netz-Teil und Helfer
+über <code>netz.sock</code>, das ist kein Eingang von außen.</p>
+
+<h2 id="handy">Was das Handy zeigt und was bleibt</h2>
+<div class="handyzeile">
+<div>
+<p>Der Antrag ist der Zettel, den das Handy zeigt: Zielgerät und woher der Lauf kommt, das Skript mit vollem Inhalt,
+Begleitdateien, Version und <code>braucht</code>, dazu ob es am Rechner gesehen wurde, welcher Agent es will und mit
+welchem Anlass. Der Eingangsstempel darauf sagt, wer ihn gestellt hat und für wen ein Agent handelt. Den setzt der
+Myrling deines Rechners, nicht myrbote. Was nicht auf dem Zettel steht, hat niemand bestätigt.</p>
+<ul>
+  <li><b>Agent „angegeben, nicht geprüft“:</b> Läuft der Agent als dein Unix-Nutzer, kann der Myrling nicht wissen, ob
+    wirklich er fragt. Das Handy sagt das ehrlich. Bestätigen musst immer du.</li>
+  <li><b>Der Anlass</b> ist dein Auftrag an den Agenten. Weil er auf dem Zettel steht, deckt ihn dein Finger mit. Später
+    lässt sich belegen, worum gebeten wurde und was du bestätigt hast.</li>
+  <li><b>Die Akte behält die Bytes:</b> Zu jedem erlaubten Lauf liegen Antrag samt Skript und Auftrag im Lauf-Repo, für
+    immer und nachlesbar. Geheimnisse gehören deshalb nicht in Skripte oder Begleitdateien.</li>
+</ul>
+</div>
+<figure class="handybild">
+  <svg viewBox="330 50 260 490" role="img" aria-label="Das Handy zeigt einen Lauf auf dem NAS: Skript 07-ausgabestelle.idem.sh, am Rechner gesehen, Agent Claude angegeben und nicht geprüft, Anlass, Lauf-Hash selbst nachgerechnet, darunter erlauben mit Finger.">
+    <!-- Handy -->
+    <rect class="handy" x="342" y="60" width="236" height="470" rx="24"/>
+    <rect class="schirm" x="354" y="80" width="212" height="430" rx="14"/>
+    <text class="h1" x="368" y="106">Lauf auf dem NAS</text>
+    <text class="h2" x="368" y="126">von deinem Rechner · als root</text>
+    <text class="h2" x="368" y="154" font-weight="700">07-ausgabestelle.idem.sh</text>
+    <text class="h3" x="368" y="171">Version 2.0 · 2 Dateien</text>
+    <text class="ok" x="368" y="196">✓ am Rechner gesehen</text>
+    <text class="h2" x="368" y="222">Agent: Claude</text>
+    <text class="h3" x="368" y="238">angegeben, nicht geprüft</text>
+    <text class="h2" x="368" y="264">Anlass:</text>
+    <text class="h3" x="368" y="280">„Richte die Ausgabestelle</text>
+    <text class="h3" x="368" y="296">auf dem NAS ein“</text>
+    <line x1="368" y1="314" x2="552" y2="314" stroke="var(--panel-rand)"/>
+    <text class="h3" x="368" y="334">Inhalt ansehen ›</text>
+    <text class="h3" x="368" y="352">Lauf-Hash 3f9a1c…</text>
+    <text class="ok" x="368" y="370">✓ selbst nachgerechnet</text>
+    <circle class="ring" cx="460" cy="440" r="34"/>
+    <g class="fp">
+      <path d="M444 452 a16 16 0 0 1 32 -8"/>
+      <path d="M449 456 a11 11 0 0 1 22 -6 v8"/>
+      <path d="M455 460 a5 5 0 0 1 10 -2 v10"/>
+      <path d="M440 440 a20 20 0 0 1 38 -6"/>
+    </g>
+    <text class="h2" x="460" y="496" text-anchor="middle">erlauben mit Finger</text>
+  </svg>
+</figure>
+</div>
+
+<h2 id="myrbote">myrbote: der Bote auf der Agentenseite</h2>
+<p>Dem Myrling ist es egal, woher ein Skript kommt, er prüft nur Bytes. Zusammensuchen, Antrag stellen und Warten bleiben bei
+myrbote, das Entscheiden liegt beim Handy, das Ausführen beim Myrling des Geräts.</p>
+<table class="stack">
+  <thead><tr><th>Aufgabe</th><th>Wer</th></tr></thead>
+  <tbody>
+    <tr><td>Lauf anmelden: Kopfzeilen lesen, Begleitdateien aus einem oder mehreren Repos zusammensuchen, Lauf-Hash</td><td data-l="Wer">myrbote</td></tr>
+    <tr><td>Schnittstelle zu merge-train: anstehende Läufe, zuletzt gesehene Fassung, „gesehen“ annehmen</td><td data-l="Wer">myrbote</td></tr>
+    <tr><td>Antrag in den Eingang werfen, aufs Ergebnis warten, seine Unterschrift prüfen</td><td data-l="Wer">myrbote</td></tr>
+    <tr><td>Antrag stempeln, Vorprüfung durchreichen, Auftrag zum Gerät bringen</td><td data-l="Wer">Myrling des Rechners</td></tr>
+    <tr><td>Antrag abholen, zeigen, Auftrag unterschreiben</td><td data-l="Wer">Handy, mit deinem Finger</td></tr>
+    <tr><td>Auftrag prüfen und ausführen</td><td data-l="Wer">Myrling des Geräts (Helfer und myrling-lauf)</td></tr>
+    <tr><td>Laufbuch: was lief, wer es erlaubt hat</td><td data-l="Wer">Myrling des Geräts (Akte im Lauf-Repo, root)</td></tr>
+    <tr><td>Ergebnis zurückbringen</td><td data-l="Wer">Myrling des Rechners, über die Verbindung, mit der er zugestellt hat (auf demselben Gerät liegt es gleich im Eingang)</td></tr>
+  </tbody>
+</table>
+
+<h2 id="beispiel-bank">Beispiel: Ein Agent lädt eine Rechnung zur Bank hoch</h2>
+<p>So könnte es mit <code>myr-mcp</code> aussehen, wenn ein Agent eine Rechnung an deine Geschäftsbank
+weitergibt. Nichts davon ist gebaut, alles ist ein Vorschlag. Den Zugang zur Bank hält eine Myrte auf
+dem NAS (oder jedem anderen MyrSpace-Gerät, auch dem eigenen Rechner), nie der Agent. Viele Banken nehmen Belege auch per Mail an. Die Myrte braucht dafür kein Bank-Login, nur das
+Mailkonto, und die Beleg-Adresse ist ein festes Ziel. Ein Passkey für das Web-Login gehört dagegen ins Handy:
+Bekäme ihn eine Myrte, damit sie selbst einen Browser bedient, wäre er nicht mehr an dein Handy gebunden.</p>
+<figure>
+  <div class="bild">
+  <svg viewBox="0 0 1000 760" role="img" aria-label="Ablauf eines Uploads zur Bank in sechs Spalten: Handy, Harness mit myr-mcp und Myrling des Rechners, Myrling des NAS (oder jedes anderen Geräts, auch des eigenen Rechners) und Bank-Myrte, die Bank draußen. Der Agent ruft das Tool über den Unix-Socket seines Nutzers auf, der Myrling reicht den Aufruf über TLS an den NAS. Ohne Freigabe antwortet der mit einem Task, der auf den Finger wartet, und schickt eine Anfrage ans Handy. Der Finger unterschreibt einen Aufruf mit dem Hash genau dieses Belegs. Der Myrling des NAS prüft und vermerkt in der Akte, die Bank-Myrte rechnet den Hash nach, holt den Zugang aus MyrPass und schickt den Beleg an die Beleg-Adresse. Das unterschriebene Ergebnis geht zurück, und der Task ist fertig.">
+    <defs>
+      <marker id="pf2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="spitze"/></marker>
+      <marker id="pfg2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="spitze tls"/></marker>
+    </defs>
+
+    <!-- Orte -->
+    <rect class="zone" x="10" y="10" width="150" height="740" rx="16"/>
+    <rect class="zone" x="170" y="10" width="300" height="740" rx="16"/>
+    <rect class="zone" x="480" y="10" width="330" height="740" rx="16"/>
+    <rect class="zone" x="820" y="10" width="170" height="740" rx="16"/>
+    <text class="ztitel" x="26" y="34">Dein Handy</text>
+    <text class="ztitel" x="186" y="34">Dein Rechner <tspan class="zsub">· als Agent</tspan></text>
+    <text class="ztitel" x="496" y="34">Der NAS <tspan class="zsub" font-size="12">· oder jedes Gerät, auch dein Rechner</tspan></text>
+    <text class="ztitel" x="836" y="34">Draußen</text>
+
+    <!-- Spaltenköpfe und Lebenslinien -->
+    <line class="leben" x1="85" y1="104" x2="85" y2="740"/>
+    <line class="leben" x1="245" y1="104" x2="245" y2="740"/>
+    <line class="leben" x1="395" y1="104" x2="395" y2="740"/>
+    <line class="leben" x1="560" y1="104" x2="560" y2="740"/>
+    <line class="leben" x1="730" y1="104" x2="730" y2="740"/>
+    <line class="leben" x1="905" y1="104" x2="905" y2="740"/>
+    <rect class="box" x="20" y="50" width="130" height="54" rx="10"/>
+    <text class="name" x="85" y="73">App</text>
+    <text class="was" x="85" y="92">zeigt, Finger</text>
+    <rect class="box" x="180" y="50" width="130" height="54" rx="10"/>
+    <text class="name" x="245" y="73">Harness</text>
+    <text class="was" x="245" y="92">startet myr-mcp</text>
+    <rect class="box" x="330" y="50" width="130" height="54" rx="10"/>
+    <text class="name" x="395" y="73">Myrling</text>
+    <text class="was" x="395" y="92">deines Rechners</text>
+    <rect class="box" x="495" y="50" width="130" height="54" rx="10"/>
+    <text class="name" x="560" y="73">Myrling</text>
+    <text class="was" x="560" y="92">des NAS, Akte</text>
+    <rect class="box" x="665" y="50" width="130" height="54" rx="10"/>
+    <text class="name" x="730" y="73">Bank-Myrte</text>
+    <text class="was" x="730" y="92">Zugang aus MyrPass</text>
+    <rect class="box" x="840" y="50" width="130" height="54" rx="10"/>
+    <text class="name" x="905" y="73">Bank</text>
+    <text class="was" x="905" y="92">Beleg-Adresse</text>
+
+    <!-- vor dem Finger: nur eine Anfrage -->
+    <rect class="pille" x="172" y="127" width="146" height="26" rx="13"/>
+    <text class="lbl m" x="245" y="144">① Tool aus dem Index</text>
+    <rect class="lblgrund" x="275" y="178" width="90" height="16" rx="3"/>
+    <text class="lbl m" x="320" y="190">② tools/call</text>
+    <path class="weg" d="M245 196 H391" marker-end="url(#pf2)"/>
+    <rect class="lblgrund" x="257" y="200" width="126" height="15" rx="3"/>
+    <text class="pfad m" x="320" y="211">/run/myrling/nutzer/</text>
+    <rect class="lblgrund" x="410" y="178" width="134" height="16" rx="3"/>
+    <text class="lbl m" x="477" y="190">Aufruf weiterreichen</text>
+    <path class="weg tls" d="M399 196 H556" marker-end="url(#pfg2)"/>
+    <rect class="lblgrund" x="429" y="200" width="96" height="15" rx="3"/>
+    <text class="pfad m" x="477" y="211">TLS mit Myrtag</text>
+    <rect class="pille" x="495" y="225" width="130" height="26" rx="13"/>
+    <text class="lbl m" x="560" y="242">③ keine Freigabe</text>
+    <rect class="lblgrund" x="400" y="262" width="154" height="16" rx="3"/>
+    <text class="lbl m" x="477" y="274">Task: wartet auf Finger</text>
+    <path class="weg tls zurueck" d="M560 280 H249" marker-end="url(#pfg2)"/>
+    <circle class="durch" cx="395" cy="280" r="4"/>
+    <rect class="pille frei" x="172" y="300" width="146" height="26" rx="13"/>
+    <text class="lbl m" x="245" y="317">Agent wartet</text>
+    <rect class="lblgrund" x="412" y="342" width="130" height="16" rx="3"/>
+    <text class="lbl m" x="477" y="354">④ Anfrage ans Handy</text>
+    <path class="weg tls" d="M560 360 H89" marker-end="url(#pfg2)"/>
+    <rect class="lblgrund" x="219" y="364" width="202" height="15" rx="3"/>
+    <text class="pfad m" x="320" y="375">Push über ntfy, Abholen über TLS</text>
+    <rect class="pille" x="20" y="390" width="130" height="26" rx="13"/>
+    <text class="lbl m" x="85" y="407">zeigt Beleg, Ziel</text>
+
+    <!-- der Finger: aus der Anfrage wird ein Aufruf -->
+    <line class="grenze" x1="20" y1="465" x2="980" y2="465"/>
+    <circle class="fingergrund" cx="85" cy="465" r="27"/>
+    <g class="fp" transform="translate(-374 18)">
+      <path d="M444 452 a16 16 0 0 1 32 -8"/>
+      <path d="M449 456 a11 11 0 0 1 22 -6 v8"/>
+      <path d="M455 460 a5 5 0 0 1 10 -2 v10"/>
+      <path d="M440 440 a20 20 0 0 1 38 -6"/>
+    </g>
+    <rect class="lblgrund" x="119" y="447" width="292" height="18" rx="3"/>
+    <text class="lbl fingertx" x="123" y="460">dein Finger: Aufruf mit genau diesem Beleg</text>
+    <text class="lbl e grenztx" x="980" y="455">bis hier nur eine Anfrage</text>
+    <text class="lbl e grenztx" x="980" y="485">ab hier ein Aufruf</text>
+
+    <!-- nach dem Finger -->
+    <rect class="lblgrund" x="266" y="507" width="108" height="16" rx="3"/>
+    <text class="lbl m" x="320" y="519">⑤ Aufruf (4.11)</text>
+    <rect class="lblgrund" x="432" y="507" width="90" height="16" rx="3"/>
+    <text class="lbl m" x="477" y="519">durchgereicht</text>
+    <path class="weg tls" d="M85 525 H556" marker-end="url(#pfg2)"/>
+    <circle class="durch" cx="395" cy="525" r="4"/>
+    <rect class="lblgrund" x="244" y="529" width="152" height="15" rx="3"/>
+    <text class="pfad m" x="320" y="540">body_sha256, Ziel, Frist</text>
+    <rect class="pille" x="490" y="553" width="140" height="26" rx="13"/>
+    <text class="lbl m" x="560" y="570">⑥ prüft, vermerkt</text>
+    <rect class="lblgrund" x="600" y="584" width="90" height="16" rx="3"/>
+    <text class="lbl m" x="645" y="596">reicht weiter</text>
+    <path class="weg" d="M560 602 H726" marker-end="url(#pf2)"/>
+    <rect class="pille" x="660" y="615" width="140" height="26" rx="13"/>
+    <text class="lbl m" x="730" y="632">rechnet Hash nach</text>
+    <rect class="lblgrund" x="769" y="660" width="96" height="16" rx="3"/>
+    <text class="lbl m" x="817" y="672">⑦ Beleg senden</text>
+    <path class="weg" d="M730 678 H901" marker-end="url(#pf2)"/>
+    <rect class="lblgrund" x="738" y="682" width="158" height="15" rx="3"/>
+    <text class="pfad m" x="817" y="693">Mail an die Beleg-Adresse</text>
+    <rect class="lblgrund" x="388" y="702" width="178" height="16" rx="3"/>
+    <text class="lbl m" x="477" y="714">⑧ Ergebnis, unterschrieben</text>
+    <path class="weg zurueck" d="M730 722 H564" marker-end="url(#pf2)"/>
+    <path class="weg tls zurueck" d="M560 722 H399" marker-end="url(#pfg2)"/>
+    <path class="weg zurueck" d="M395 722 H249" marker-end="url(#pf2)"/>
+    <rect class="lblgrund" x="283" y="726" width="74" height="15" rx="3"/>
+    <text class="pfad m" x="320" y="737">Task fertig</text>
+  </svg>
+  </div>
+  <figcaption>Grüne Pfeile laufen über TLS mit dem Myrtag. Der Agent bekommt nur das Ergebnis, nie den Zugang zur
+  Bank.</figcaption>
+</figure>
+<ol class="schritte">
+  <li><span class="nr">①</span><div><b>Tool finden.</b> Der Harness startet <code>myr-mcp</code>, und der listet aus dem
+    Myrtenkatalog etwa <code>bank/beleg_hochladen</code> mit den Parametern <code>datei</code>, <code>lieferant</code>
+    und <code>betrag</code>. Die Erklärung der Funktion sagt: Sie trägt etwas nach außen, <code>datei</code> ist Inhalt,
+    die Beleg-Adresse ein Ziel, und sie braucht das Siegel.</div></li>
+  <li><span class="nr">②</span><div><b>Aufrufen.</b> <code>myr-mcp</code> reicht den Aufruf über den Socket je Nutzer an
+    den Myrling deines Rechners. Weil der Harness ihn als Kindprozess startet, läuft er als Unix-Nutzer des Agenten,
+    und der Kernel sagt dem Myrling, wer fragt. Der reicht den Aufruf über TLS an den Myrling des NAS.</div></li>
+  <li><span class="nr">③</span><div><b>Keine Freigabe, also warten.</b> Der NAS-Myrling prüft Kreis und Freigabe. Für einen
+    Beleg nach draußen gibt es keine, also antwortet er mit einem Task „wartet auf Finger“. Der Agent wartet, eine
+    Rückfrage im Chat gibt es nicht.</div></li>
+  <li><span class="nr">④</span><div><b>Anfrage am Handy.</b> Das Handy bekommt eine Push-Nachricht und holt die Anfrage
+    über TLS ab. Es zeigt das Ziel lesbar (die Bank, ihre Beleg-Adresse), Dateiname, Größe und SHA-256, die erste Seite des
+    PDFs, selbst gezeichnet aus genau diesen Bytes, den Agenten (geprüft) und den Anlass. Hat der Agent vorher fremden
+    Inhalt gelesen, etwa die Mail mit der Rechnung, steht oben „⚠ vorher fremden Inhalt gelesen: Mail von …“.</div></li>
+  <li><span class="nr">⑤</span><div><b>Finger, Aufruf.</b> Dein Finger unterschreibt einen Aufruf: die Funktion, das Ziel,
+    den SHA-256 genau dieses PDFs und wie lange er gilt. Das Handy gibt ihn beim Myrling deines Rechners ab, der stellt
+    ihn dem NAS zu.</div></li>
+  <li><span class="nr">⑥</span><div><b>Prüfen und vermerken.</b> Der NAS-Myrling prüft den Aufruf (Siegel, Frist, noch
+    nicht verbraucht) und schreibt den Vermerk in die Akte: das Ziel lesbar, vom Beleg nur Länge und Hash. Dann reicht
+    er den Aufruf an die Bank-Myrte.</div></li>
+  <li><span class="nr">⑦</span><div><b>Senden.</b> Die Bank-Myrte rechnet den Hash des PDFs nach, holt den Zugang aus
+    MyrPass und schickt den Beleg an die Beleg-Adresse. Ins Netz kommt sie nur zu diesem einen Ziel (U50).</div></li>
+  <li><span class="nr">⑧</span><div><b>Ergebnis zurück.</b> Das Ergebnis geht unterschrieben zurück, <code>myr-mcp</code>
+    beendet den Task, und der Agent erfährt: angekommen oder nicht, mit Grund.</div></li>
+</ol>
+<p class="hinweis"><b>Finger sinnvoll, aber nicht nötig:</b> Eine Rechnung kommt meist per Mail, also von außen.
+Nach fremdem Inhalt ruht jede Vereinbarung für Aufrufe, die Inhalt nach draußen tragen, denn eine untergeschobene Mail
+soll den Agenten nicht beliebige Dateien an deine Bank schicken lassen. Erkennt aber die Mail-Myrte Rechnungen gut
+(etwa am XML einer E-Rechnung) und darf die Bank-Myrte nur Anhänge senden, die die Mail-Myrte angenommen hat, an ihr
+festes Ziel, dann kann nichts anderes hinaus. Dann geht es auch ohne Finger, und für den Normalfall braucht es nicht
+einmal einen Agenten.</p>
+<p><b>Mit UTCP</b> beschreibt ein Manual dasselbe Tool, ruft aber nicht die Bank auf, sondern ein CLI wie
+<code>myrbote aufruf nas/bank/beleg_hochladen …</code>. Ab da läuft alles wie oben ab Schritt ②, nur ohne eigenen
+Server-Prozess. Auch hier sieht der Agent den Zugang zur Bank nie.</p>
+
+<div class="stand" id="stand">
+  <p><b>Stand 8.12.2026.</b> Gebaut und echt erprobt (ein Linux-Rechner mit einem Android-Handy): sudo per Finger und
+  der Lauf per Handy auf einem Gerät, bei dem Rechner und Ziel derselbe Myrling sind. Dazu gehören Eingang, Auftrag
+  <code>lauf</code>, <code>myrling-lauf</code>, Ergebnis-Brief, das Warten in myrbote und die App mit Kurzansicht,
+  Unterschied und Finger. merge-train darf einen gesehenen Lauf auf Knopfdruck stellen (Vertrag in
+  <code>ausweise/DIFF-WERKZEUG.md</code>). In Arbeit ist das zweite Gerät, der NAS: zuerst sudo per Finger mit
+  Aufnahme des Geräts per QR-Code und einem Notzugang, dann die Zustellung von Myrling zu Myrling (die Wege ④, ⑤ und ⑧
+  zwischen zwei Geräten). Entschieden, aber noch nicht gebaut: wie Agenten den Zustand eines Geräts lesen
+  (Myrliothekar). Erst vorgeschlagen: <code>myr-mcp</code> und Aufrufe an fremde Dienste wie im Beispiel Bank. Später: Akte als öffentliches Log, Sperrbriefe für verlorene Handys.</p>
+</div>
+
+</main>
+<script>
+// Index: den Abschnitt markieren, in dem man gerade liest (der letzte, dessen Anfang schon oben durch ist).
+(() => {
+  const links = [...document.querySelectorAll('.index a')];
+  const ziele = links.map(a => document.getElementById(a.hash.slice(1)));
+  let geplant = false;
+  const markieren = () => {
+    geplant = false;
+    let aktiv = 0;
+    ziele.forEach((z, i) => { if (z && z.getBoundingClientRect().top < innerHeight * 0.3) aktiv = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) aktiv = ziele.length - 1;
+    links.forEach((a, i) => a.setAttribute('aria-current', String(i === aktiv)));
+  };
+  addEventListener('scroll', () => { if (!geplant) { geplant = true; requestAnimationFrame(markieren); } }, { passive: true });
+  addEventListener('resize', markieren);
+  markieren();
+})();
+</script>
+</body>
+</html>
